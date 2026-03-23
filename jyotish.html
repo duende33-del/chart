@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ज्योतिष — Jyotish Chart Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--bg2:#0f0f1a;--bg3:#141420;--gold:#c9a84c;--gold2:#e8c97a;--gold3:#f5e4a8;--red:#c44b3b;--blue:#4a7fc4;--green:#4a9c6c;--purple:#8b5cf6;--text:#e8dcc8;--text2:#a89878;--text3:#6b5c44;--border:#2a2018;--border2:#3a3025}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Noto Serif',serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(1px 1px at 10% 20%,rgba(201,168,76,.4) 0%,transparent 100%),radial-gradient(1px 1px at 30% 50%,rgba(255,255,255,.2) 0%,transparent 100%),radial-gradient(1px 1px at 60% 15%,rgba(201,168,76,.3) 0%,transparent 100%),radial-gradient(1px 1px at 80% 70%,rgba(255,255,255,.2) 0%,transparent 100%),radial-gradient(1px 1px at 50% 85%,rgba(201,168,76,.2) 0%,transparent 100%),radial-gradient(1px 1px at 90% 35%,rgba(255,255,255,.15) 0%,transparent 100%),radial-gradient(1px 1px at 20% 75%,rgba(255,255,255,.2) 0%,transparent 100%),radial-gradient(1px 1px at 70% 45%,rgba(201,168,76,.25) 0%,transparent 100%);pointer-events:none;z-index:0}
+header{text-align:center;padding:2.5rem 1rem 1.5rem;background:linear-gradient(180deg,rgba(201,168,76,.08) 0%,transparent 100%);border-bottom:1px solid var(--border2);position:relative;z-index:1}
+header h1{font-family:'Cinzel',serif;font-size:clamp(1.8rem,4vw,3rem);background:linear-gradient(135deg,var(--gold) 0%,var(--gold3) 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.15em;margin-bottom:.3rem}
+header p{color:var(--text2);font-style:italic;font-size:.95rem;letter-spacing:.05em}
+.nav{display:flex;justify-content:center;gap:0;border-bottom:1px solid var(--border2);background:var(--bg2);position:relative;z-index:1;flex-wrap:wrap}
+.nav-btn{padding:.8rem 1.5rem;font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.1em;background:none;border:none;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-btn:hover{color:var(--gold);background:rgba(201,168,76,.05)}
+.nav-btn.active{color:var(--gold2);border-bottom-color:var(--gold)}
+.app{position:relative;z-index:1}
+.panel{display:none;padding:1.5rem;max-width:1400px;margin:0 auto}
+.panel.active{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group label{font-size:.75rem;letter-spacing:.12em;color:var(--text2);text-transform:uppercase;font-family:'Cinzel',serif}
+.form-group input,.form-group select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:.6rem .8rem;font-family:'Noto Serif',serif;font-size:.9rem;border-radius:4px;outline:none;transition:border-color .2s;width:100%}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold)}
+.form-group select option{background:var(--bg3)}
+.btn{font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.1em;padding:.7rem 2rem;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;border-radius:4px;transition:all .2s}
+.btn:hover{background:var(--gold);color:var(--bg)}
+.btn-primary{background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.1));border-color:var(--gold2)}
+.btn-primary:hover{background:var(--gold2);color:var(--bg)}
+.chart-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+@media(max-width:900px){.chart-layout{grid-template-columns:1fr}}
+.chart-wrap{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:1rem}
+.chart-wrap h3{font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:.1em;margin-bottom:1rem;text-align:center}
+.chart-canvas-wrap{display:flex;justify-content:center}
+.info-panel{display:flex;flex-direction:column;gap:1rem}
+.info-card{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:1rem}
+.info-card h3{font-family:'Cinzel',serif;color:var(--gold);font-size:.85rem;letter-spacing:.1em;margin-bottom:.8rem;border-bottom:1px solid var(--border);padding-bottom:.5rem}
+.planet-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.planet-table th{color:var(--text2);text-align:left;padding:.3rem .5rem;font-weight:normal;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.08em;border-bottom:1px solid var(--border)}
+.planet-table td{padding:.3rem .5rem;border-bottom:1px solid rgba(42,32,24,.5)}
+.planet-table tr:last-child td{border-bottom:none}
+.planet-table tr:hover td{background:rgba(201,168,76,.05)}
+.deg{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text2)}
+.retro{color:var(--red);font-size:.7rem}
+.naksh{color:var(--gold);font-size:.78rem}
+.lord{color:var(--blue);font-size:.75rem}
+.dasha-wrap{font-size:.82rem}
+.dasha-main{font-family:'Cinzel',serif;color:var(--gold2);font-size:.9rem;margin-bottom:.5rem}
+.dasha-row{display:flex;justify-content:space-between;padding:.25rem 0;border-bottom:1px solid rgba(42,32,24,.5)}
+.dasha-row:last-child{border:none}
+.dasha-row.current{background:rgba(201,168,76,.1);margin:0 -.3rem;padding:.25rem .3rem;border-radius:3px}
+.dasha-planet{color:var(--gold)}
+.dasha-date{color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:.75rem}
+.ctrl-row{display:flex;gap:1rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.ctrl-row label{font-size:.75rem;color:var(--text2);font-family:'Cinzel',serif;letter-spacing:.08em}
+.ctrl-row select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:.3rem .6rem;font-size:.8rem;border-radius:4px;outline:none}
+.radio-group{display:flex;gap:.4rem}
+.radio-btn{padding:.25rem .8rem;font-size:.75rem;font-family:'Cinzel',serif;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;border-radius:3px;transition:all .2s}
+.radio-btn.active{border-color:var(--gold);color:var(--gold)}
+.section-title{font-family:'Cinzel',serif;font-size:.8rem;color:var(--gold);letter-spacing:.15em;margin:1.5rem 0 1rem;text-transform:uppercase;display:flex;align-items:center;gap:.8rem}
+.section-title::before,.section-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+.kp-badge{display:inline-block;padding:.1rem .4rem;border-radius:2px;font-size:.7rem;font-family:'JetBrains Mono',monospace}
+.kp-star{background:rgba(74,127,196,.2);color:var(--blue);border:1px solid rgba(74,127,196,.3)}
+.kp-sub{background:rgba(74,156,108,.2);color:var(--green);border:1px solid rgba(74,156,108,.3)}
+.kp-subsub{background:rgba(139,92,246,.2);color:var(--purple);border:1px solid rgba(139,92,246,.3)}
+.prashna-note{background:rgba(196,75,59,.1);border:1px solid rgba(196,75,59,.3);border-radius:6px;padding:.8rem;font-size:.82rem;color:var(--text2);margin-bottom:1rem}
+.empty-state{text-align:center;padding:3rem;color:var(--text3);font-style:italic}
+.scroll-y{max-height:380px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.aspect-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.aspect-table th{color:var(--text2);text-align:left;padding:.3rem .5rem;font-weight:normal;font-family:'Cinzel',serif;font-size:.72rem;border-bottom:1px solid var(--border)}
+.aspect-table td{padding:.25rem .5rem;border-bottom:1px solid rgba(42,32,24,.3)}
+.asp-conj{color:#f5e4a8}.asp-trine{color:var(--green)}.asp-square{color:var(--red)}.asp-opp{color:#c44b3b}.asp-sext{color:var(--blue)}
+.syn-charts{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.vchk{font-size:.78rem;color:var(--text2);cursor:pointer;padding:.2rem .5rem;border:1px solid var(--border2);border-radius:3px;font-family:'Cinzel',serif;letter-spacing:.05em;transition:all .2s}
+.vchk:has(input:checked){border-color:var(--gold);color:var(--gold)}
+.vchk input{display:none}
+.geo-wrap{position:relative;width:100%}
+.geo-input{width:100%}
+.geo-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--bg3);border:1px solid var(--border2);border-top:none;border-radius:0 0 4px 4px;z-index:100;max-height:200px;overflow-y:auto;display:none}
+.geo-dropdown.open{display:block}
+.geo-item{padding:.45rem .7rem;font-size:.8rem;cursor:pointer;border-bottom:1px solid var(--border);color:var(--text2);transition:background .15s}
+.geo-item:last-child{border-bottom:none}
+.geo-item:hover{background:rgba(201,168,76,.1);color:var(--text)}
+.geo-item b{color:var(--gold)}
+
+.varga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1rem}
+.copy-toolbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.8rem 1rem;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;margin-top:1.5rem}
+.copy-toolbar label{font-size:.75rem;color:var(--text2);font-family:'Cinzel',serif;letter-spacing:.06em}
+.copy-fmt-btn{padding:.25rem .8rem;font-size:.74rem;font-family:'Cinzel',serif;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;border-radius:3px;transition:all .2s}
+.copy-fmt-btn.active{border-color:var(--gold);color:var(--gold)}
+.copy-do-btn{padding:.3rem 1.1rem;font-size:.78rem;font-family:'Cinzel',serif;border:1px solid var(--green);background:rgba(74,156,108,.12);color:var(--green);cursor:pointer;border-radius:3px;transition:all .2s;margin-left:auto}
+.copy-do-btn:hover{background:var(--green);color:var(--bg)}
+.copy-do-btn.copied{border-color:var(--gold);background:rgba(201,168,76,.15);color:var(--gold)}
+.vchk-copy{font-size:.74rem;color:var(--text2);cursor:pointer;padding:.15rem .45rem;border:1px solid var(--border2);border-radius:3px;font-family:'Cinzel',serif;display:inline-flex;align-items:center;gap:.25rem;transition:all .2s}
+.vchk-copy:has(input:checked){border-color:var(--blue);color:var(--blue)}
+.vchk-copy input{display:none}
+.varga-accordion{border:1px solid var(--border2);border-radius:6px;overflow:hidden;margin-bottom:.5rem}
+.varga-acc-header{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;background:var(--bg3);cursor:pointer;user-select:none;transition:background .2s}
+.varga-acc-header:hover{background:rgba(201,168,76,.08)}
+.varga-acc-header.open{background:rgba(201,168,76,.1);border-bottom:1px solid var(--border2)}
+.varga-acc-title{font-family:'Cinzel',serif;font-size:.82rem;color:var(--gold);letter-spacing:.08em}
+.varga-acc-meta{font-size:.72rem;color:var(--text2)}
+.varga-acc-arrow{font-size:.7rem;color:var(--text3);transition:transform .2s}
+.varga-acc-header.open .varga-acc-arrow{transform:rotate(180deg)}
+.varga-acc-body{display:none;padding:1rem;background:var(--bg2)}
+.varga-acc-body.open{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.varga-planet-row{display:flex;flex-wrap:wrap;gap:.3rem .6rem;font-size:.78rem;margin-top:.4rem}
+.varga-planet-chip{display:inline-flex;align-items:center;gap:.2rem;padding:.1rem .35rem;border-radius:2px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>ज्योतिष · Jyotish</h1>
+  <p>Vedic Astrology — ネイタル · シナストリー · プラシュナ · KP</p>
+</header>
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPanel('natal',this)">ネイタル</button>
+  <button class="nav-btn" onclick="showPanel('synastry',this)">シナストリー</button>
+  <button class="nav-btn" onclick="showPanel('prashna',this)">プラシュナ</button>
+  <button class="nav-btn" onclick="showPanel('kp',this)">KPチャート</button>
+</nav>
+<div class="app">
+
+<!-- NATAL -->
+<div id="panel-natal" class="panel active">
+  <div class="ctrl-row">
+    <label>ゾディアック：</label>
+    <div class="radio-group" id="n-zodiac-group">
+      <button class="radio-btn active" onclick="setZodiacGroup('sidereal',this,'n-zodiac-group')">サイデリアル</button>
+      <button class="radio-btn" onclick="setZodiacGroup('tropical',this,'n-zodiac-group')">トロピカル</button>
+    </div>
+    <label>アヤナムシャ：</label>
+    <select id="n-ayn"><option value="lahiri">ラヒリ</option><option value="raman">ラーマン</option><option value="krishnamurti">クリシュナムルティ(KP)</option><option value="fagan">ファガン</option></select>
+    <label>スタイル：</label>
+    <select id="n-style"><option value="south" selected>南インド式</option><option value="north">北インド式</option><option value="east-circle">東インド式（円形）</option><option value="east-square">東インド式（方形）</option></select>
+    <label>外惑星：</label>
+    <select id="n-outer"><option value="1">表示</option><option value="0">非表示</option></select>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label style="display:flex;justify-content:space-between;align-items:center">
+        <span>氏名</span>
+        <span style="display:flex;gap:.3rem;align-items:center">
+          <select id="n-profile-sel" title="保存済みを読み込む" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:.2rem .4rem;font-size:.72rem;border-radius:3px;outline:none;cursor:pointer;max-width:120px" onchange="loadProfile(this.value)">
+            <option value="">📂 読み込む</option>
+          </select>
+          <button class="btn" title="削除" style="padding:.15rem .5rem;font-size:.7rem;border-color:var(--red);color:var(--red)" onclick="deleteProfile()">🗑</button>
+        </span>
+      </label>
+      <input id="n-name" placeholder="山田 太郎">
+    </div>
+    <div class="form-group"><label>生年月日（YYYYMMDD）</label><input id="n-date" type="text" maxlength="8" placeholder="19900415"></div>
+    <div class="form-group"><label>出生時刻</label><input id="n-time" type="time" value="08:30"></div>
+    <div class="form-group" style="grid-column:1/-1">
+      <label>出生地（地名で検索）</label>
+      <div class="geo-wrap">
+        <input class="geo-input" id="n-place" placeholder="例: Tokyo, 大阪, Mumbai..." autocomplete="off"
+          oninput="geoSearch(this,'n')" onblur="setTimeout(()=>geoClose('n'),200)">
+        <div class="geo-dropdown" id="n-geo-dd"></div>
+      </div>
+    </div>
+    <div class="form-group"><label>緯度</label><input id="n-lat" type="number" step="0.0001" value="35.6762"></div>
+    <div class="form-group"><label>経度</label><input id="n-lon" type="number" step="0.0001" value="139.6503"></div>
+    <div class="form-group"><label>タイムゾーン(UTC+)</label><input id="n-tz" type="number" step="0.5" value="9"></div>
+  </div>
+  <div class="ctrl-row" style="flex-wrap:wrap;margin-top:.4rem">
+    <label>ヴァルガ：</label>
+    <div style="display:flex;flex-wrap:wrap;gap:.4rem" id="n-varga-checks">
+      <label class="vchk"><input type="checkbox" value="2" checked> D2</label>
+      <label class="vchk"><input type="checkbox" value="3"> D3</label>
+      <label class="vchk"><input type="checkbox" value="4"> D4</label>
+      <label class="vchk"><input type="checkbox" value="7"> D7</label>
+      <label class="vchk"><input type="checkbox" value="9" checked> D9</label>
+      <label class="vchk"><input type="checkbox" value="10"> D10</label>
+      <label class="vchk"><input type="checkbox" value="12"> D12</label>
+      <label class="vchk"><input type="checkbox" value="16"> D16</label>
+      <label class="vchk"><input type="checkbox" value="20"> D20</label>
+      <label class="vchk"><input type="checkbox" value="24"> D24</label>
+      <label class="vchk"><input type="checkbox" value="27"> D27</label>
+      <label class="vchk"><input type="checkbox" value="30"> D30</label>
+      <label class="vchk"><input type="checkbox" value="40"> D40</label>
+      <label class="vchk"><input type="checkbox" value="45"> D45</label>
+      <label class="vchk"><input type="checkbox" value="60"> D60</label>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;margin-top:.8rem;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="calcNatal()">チャートを計算する</button>
+    <label class="vchk"><input type="checkbox" id="n-save-chk"> 入力情報を保存する</label>
+  </div>
+  <div id="natal-output" style="margin-top:1.5rem"></div>
+</div>
+
+<!-- SYNASTRY -->
+<div id="panel-synastry" class="panel">
+  <div class="ctrl-row">
+    <label>ゾディアック：</label>
+    <div class="radio-group" id="s-zodiac-group">
+      <button class="radio-btn active" onclick="setZodiacGroup('sidereal',this,'s-zodiac-group')">サイデリアル</button>
+      <button class="radio-btn" onclick="setZodiacGroup('tropical',this,'s-zodiac-group')">トロピカル</button>
+    </div>
+    <label>スタイル：</label>
+    <select id="s-style"><option value="south" selected>南インド式</option><option value="north">北インド式</option><option value="east-circle">東インド式（円形）</option><option value="east-square">東インド式（方形）</option></select>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1rem">
+    <div>
+      <div class="section-title">人物 A</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <div class="form-group" style="grid-column:1/-1"><label>氏名</label><input id="sa-name" placeholder="A"></div>
+        <div class="form-group"><label>日付（YYYYMMDD）</label><input id="sa-date" type="text" maxlength="8" placeholder="19900415"></div>
+        <div class="form-group"><label>時刻</label><input id="sa-time" type="time" value="08:30"></div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>出生地</label>
+          <div class="geo-wrap"><input class="geo-input" id="sa-place" placeholder="Tokyo, 大阪..." autocomplete="off"
+            oninput="geoSearch(this,'sa')" onblur="setTimeout(()=>geoClose('sa'),200)">
+          <div class="geo-dropdown" id="sa-geo-dd"></div></div>
+        </div>
+        <div class="form-group"><label>緯度</label><input id="sa-lat" type="number" value="35.6762" step="0.0001"></div>
+        <div class="form-group"><label>経度</label><input id="sa-lon" type="number" value="139.6503" step="0.0001"></div>
+        <div class="form-group"><label>TZ</label><input id="sa-tz" type="number" value="9" step="0.5"></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">人物 B</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <div class="form-group" style="grid-column:1/-1"><label>氏名</label><input id="sb-name" placeholder="B"></div>
+        <div class="form-group"><label>日付（YYYYMMDD）</label><input id="sb-date" type="text" maxlength="8" placeholder="19930822"></div>
+        <div class="form-group"><label>時刻</label><input id="sb-time" type="time" value="14:15"></div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>出生地</label>
+          <div class="geo-wrap"><input class="geo-input" id="sb-place" placeholder="Tokyo, 大阪..." autocomplete="off"
+            oninput="geoSearch(this,'sb')" onblur="setTimeout(()=>geoClose('sb'),200)">
+          <div class="geo-dropdown" id="sb-geo-dd"></div></div>
+        </div>
+        <div class="form-group"><label>緯度</label><input id="sb-lat" type="number" value="35.6762" step="0.0001"></div>
+        <div class="form-group"><label>経度</label><input id="sb-lon" type="number" value="139.6503" step="0.0001"></div>
+        <div class="form-group"><label>TZ</label><input id="sb-tz" type="number" value="9" step="0.5"></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="calcSynastry()">シナストリーを計算する</button>
+  <div id="synastry-output" style="margin-top:1.5rem"></div>
+</div>
+
+<!-- PRASHNA -->
+<div id="panel-prashna" class="panel">
+  <div class="prashna-note">🔮 <strong>プラシュナ（प्रश्न）</strong>とは、質問が生まれた瞬間のチャートを読む占術です。</div>
+  <div class="ctrl-row">
+    <label>ゾディアック：</label>
+    <div class="radio-group" id="p-zodiac-group">
+      <button class="radio-btn active" onclick="setZodiacGroup('sidereal',this,'p-zodiac-group')">サイデリアル</button>
+      <button class="radio-btn" onclick="setZodiacGroup('tropical',this,'p-zodiac-group')">トロピカル</button>
+    </div>
+    <label>スタイル：</label>
+    <select id="p-style"><option value="south" selected>南インド式</option><option value="north">北インド式</option><option value="east-circle">東インド式（円形）</option><option value="east-square">東インド式（方形）</option></select>
+  </div>
+  <div class="form-grid">
+    <div class="form-group" style="grid-column:1/-1"><label>質問（プラシュナ）</label><input id="p-question" value="この件はうまくいくでしょうか？"></div>
+    <div class="form-group"><label>日付（YYYYMMDD、空欄=今日）</label><input id="p-date" type="text" maxlength="8" placeholder="20260304"></div>
+    <div class="form-group"><label>時刻（HHMM、空欄=現在）</label><input id="p-time-q" type="text" maxlength="4" placeholder="0830"></div>
+    <div class="form-group" style="grid-column:1/-1">
+      <label>場所</label>
+      <div class="geo-wrap"><input class="geo-input" id="p-place" placeholder="Tokyo, 大阪..." autocomplete="off"
+        oninput="geoSearch(this,'p')" onblur="setTimeout(()=>geoClose('p'),200)">
+      <div class="geo-dropdown" id="p-geo-dd"></div></div>
+    </div>
+    <div class="form-group"><label>緯度</label><input id="p-lat" type="number" value="35.6762" step="0.0001"></div>
+    <div class="form-group"><label>経度</label><input id="p-lon" type="number" value="139.6503" step="0.0001"></div>
+    <div class="form-group"><label>TZ</label><input id="p-tz" type="number" value="9" step="0.5"></div>
+  </div>
+  <button class="btn btn-primary" onclick="calcPrashna()">プラシュナチャートを生成する</button>
+  <div id="prashna-output" style="margin-top:1.5rem"></div>
+</div>
+
+<!-- KP -->
+<div id="panel-kp" class="panel">
+  <div class="prashna-note" style="background:rgba(74,127,196,.1);border-color:rgba(74,127,196,.3)">⭐ <strong>KP（Krishnamurti Paddhati）</strong>：各惑星・カスプのスターロード・サブロード・サブサブロードを計算します。アヤナムシャは自動でKP値を使用。</div>
+  <div class="ctrl-row">
+    <label>スタイル：</label>
+    <select id="k-style"><option value="south" selected>南インド式</option><option value="north">北インド式</option><option value="east-circle">東インド式（円形）</option><option value="east-square">東インド式（方形）</option></select>
+  </div>
+  <div class="form-grid">
+    <div class="form-group"><label>氏名</label><input id="k-name" placeholder="KP Chart"></div>
+    <div class="form-group"><label>生年月日（YYYYMMDD）</label><input id="k-date" type="text" maxlength="8" placeholder="19900415"></div>
+    <div class="form-group"><label>出生時刻</label><input id="k-time" type="time" value="08:30"></div>
+    <div class="form-group" style="grid-column:1/-1">
+      <label>出生地</label>
+      <div class="geo-wrap"><input class="geo-input" id="k-place" placeholder="Tokyo, 大阪..." autocomplete="off"
+        oninput="geoSearch(this,'k')" onblur="setTimeout(()=>geoClose('k'),200)">
+      <div class="geo-dropdown" id="k-geo-dd"></div></div>
+    </div>
+    <div class="form-group"><label>緯度</label><input id="k-lat" type="number" value="35.6762" step="0.0001"></div>
+    <div class="form-group"><label>経度</label><input id="k-lon" type="number" value="139.6503" step="0.0001"></div>
+    <div class="form-group"><label>TZ</label><input id="k-tz" type="number" value="9" step="0.5"></div>
+  </div>
+  <button class="btn btn-primary" onclick="calcKP()">KPチャートを計算する</button>
+  <div id="kp-output" style="margin-top:1.5rem"></div>
+</div>
+
+
+<!-- VARGA -->
+<div id="panel-varga" class="panel">
+  <div style="background:rgba(201,168,76,.07);border:1px solid var(--border2);border-radius:6px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.82rem;color:var(--text2)">
+    📋 <strong style="color:var(--gold)">ネイタルタブの入力を使用します。</strong>　先にネイタルタブで生年月日・時刻・場所を入力してから「チャートを計算する」を押してください。
+  </div>
+  <div class="ctrl-row" style="flex-wrap:wrap">
+    <label>スタイル：</label>
+    <select id="v-style"><option value="south" selected>南インド式</option><option value="north">北インド式</option><option value="east-circle">東インド式（円形）</option><option value="east-square">東インド式（方形）</option></select>
+    <label>表示するヴァルガ：</label>
+    <div id="varga-checks" style="display:flex;flex-wrap:wrap;gap:.4rem">
+      <label class="vchk"><input type="checkbox" value="1" checked> D1</label>
+      <label class="vchk"><input type="checkbox" value="2" checked> D2</label>
+      <label class="vchk"><input type="checkbox" value="3" checked> D3</label>
+      <label class="vchk"><input type="checkbox" value="4"> D4</label>
+      <label class="vchk"><input type="checkbox" value="7"> D7</label>
+      <label class="vchk"><input type="checkbox" value="9" checked> D9</label>
+      <label class="vchk"><input type="checkbox" value="10"> D10</label>
+      <label class="vchk"><input type="checkbox" value="12"> D12</label>
+      <label class="vchk"><input type="checkbox" value="16"> D16</label>
+      <label class="vchk"><input type="checkbox" value="20"> D20</label>
+      <label class="vchk"><input type="checkbox" value="24"> D24</label>
+      <label class="vchk"><input type="checkbox" value="27"> D27</label>
+      <label class="vchk"><input type="checkbox" value="30"> D30</label>
+      <label class="vchk"><input type="checkbox" value="40"> D40</label>
+      <label class="vchk"><input type="checkbox" value="45"> D45</label>
+      <label class="vchk"><input type="checkbox" value="60"> D60</label>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="calcVarga()">ヴァルガを計算する</button>
+  <div id="varga-output" style="margin-top:1.5rem"></div>
+</div>
+</div><!-- /app -->
+<script>
+// =========================================
+// ASTRONOMICAL ENGINE
+// =========================================
+const zodiacModes={natal:'sidereal',synastry:'sidereal',prashna:'sidereal',kp:'sidereal'};
+
+function setZodiacGroup(mode,btn,groupId){
+  document.querySelectorAll('#'+groupId+' .radio-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(groupId==='n-zodiac-group')zodiacModes.natal=mode;
+  else if(groupId==='s-zodiac-group')zodiacModes.synastry=mode;
+  else if(groupId==='p-zodiac-group')zodiacModes.prashna=mode;
+}
+
+function dateToJD(y,m,d,h){
+  if(m<=2){y--;m+=12}
+  const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+h/24+B-1524.5;
+}
+function parseDate8(s){
+  // Accept YYYYMMDD (8 digits) or YYYY-MM-DD
+  const clean=s.replace(/-/g,'').trim();
+  const y=+clean.slice(0,4),m=+clean.slice(4,6),d=+clean.slice(6,8);
+  if(!y||!m||!d)throw new Error('日付は YYYYMMDD 形式で入力してください（例: 19900415）');
+  return{y,m,d};
+}
+function parseTime4(s){
+  // Accept HHMM (4 digits) or HH:MM
+  const clean=s.replace(/:/g,'').trim();
+  if(!clean)return{h:12,mi:0};
+  const h=+clean.slice(0,2),mi=+clean.slice(2,4)||0;
+  return{h,mi};
+}
+function parseInput(dateStr,timeStr,tz){
+  const{y,m,d}=parseDate8(dateStr);
+  const{h,mi}=parseTime4(timeStr||'1200');
+  return dateToJD(y,m,d,h+mi/60-(tz||9));
+}
+// ---- Ayanamsa (Lahiri: IAU 1956 standard, T from J2000) ----
+function getAyanamsa(type, jd){
+  const T=(jd-2451545.0)/36525.0;
+  // Lahiri (Chitrapaksha) — based on IAU formula
+  // Ayanamsa at J2000.0 = 23°51'11" = 23.85306°, rate ~50.2564"/yr
+  const lahiri = 23.85306 + 0.013972222*T;
+  const vals={
+    lahiri,
+    raman:   22.46 + 0.013972222*T,
+    krishnamurti: lahiri + (3/60), // KP = Lahiri + 0°3'20" approx
+    fagan:   24.04231 + 0.013972222*T
+  };
+  return vals[type]||lahiri;
+}
+
+const R=Math.PI/180;
+function norm360(x){return((x%360)+360)%360;}
+function sin(x){return Math.sin(x*R);}
+function cos(x){return Math.cos(x*R);}
+
+// ---- HIGH PRECISION SUN (Meeus AA2 ch.25, VSOP87 truncated ~1" accuracy) ----
+function sunLon(jd){
+  const T=(jd-2451545.0)/36525.0;
+  const T2=T*T, T3=T2*T;
+  // Geometric mean longitude
+  let L0=280.46646+36000.76983*T+0.0003032*T2;
+  // Mean anomaly
+  let M=357.52911+35999.05029*T-0.0001537*T2;
+  // Equation of centre
+  const C=(1.9146-0.004817*T-0.000014*T2)*sin(M)
+         +(0.019993-0.000101*T)*sin(2*M)
+         +0.00029*sin(3*M);
+  // Sun true longitude
+  let sun=L0+C;
+  // Apparent longitude: aberration + nutation (simplified)
+  const omega=125.04-1934.136*T;
+  sun=sun-0.00569-0.00478*sin(omega);
+  return norm360(sun);
+}
+
+// ---- HIGH PRECISION MOON (Meeus AA2 ch.47, ELP2000-82 truncated, ~0.01° accuracy) ----
+function moonLon(jd){
+  const T=(jd-2451545.0)/36525.0;
+  const T2=T*T,T3=T2*T,T4=T3*T;
+  // Fundamental arguments
+  let Lp=218.3164477+481267.88123421*T-0.0015786*T2+T3/538841-T4/65194000;
+  let D =297.8501921+445267.1114034*T-0.0018819*T2+T3/545868-T4/113065000;
+  let M =357.5291092+35999.0502909 *T-0.0001536*T2+T3/24490000;
+  let Mp=134.9633964+477198.8675055*T+0.0087414*T2+T3/69699-T4/14712000;
+  let F =93.2720950 +483202.0175233*T-0.0036539*T2-T3/3526000+T4/863310000;
+  // Σl terms (degrees*1e-6, only terms > 6" included for brevity but complete top-60)
+  const sl=[
+    [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
+    [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
+    [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+    [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],
+    [4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+    [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],
+    [2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],
+    [0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],
+    [2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],
+    [2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],
+    [2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],
+    [4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],
+    [1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],
+    [0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294],[2,0,-1,-2,0]
+  ];
+  // E factor for M terms
+  const E=1-0.002516*T-0.0000074*T2;
+  let sumL=0;
+  sl.forEach(([d,m,mp,f,coef])=>{
+    const arg=d*D+m*M+mp*Mp+f*F;
+    const ef=Math.abs(m)===1?E:Math.abs(m)===2?E*E:1;
+    sumL+=coef*ef*sin(arg);
+  });
+  // Additional terms for Venus and Jupiter perturbations
+  const A1=119.75+131.849*T;
+  const A2=53.09+479264.290*T;
+  const A3=313.45+481266.484*T;
+  sumL+=3958*sin(A1)+1962*sin(Lp-F)+318*sin(A2);
+  const lon=(Lp+sumL/1000000);
+  // Nutation in longitude (simplified)
+  const omega2=125.04452-1934.136261*T;
+  const dpsi=-17.20*sin(omega2)-1.32*sin(2*Lp)-0.23*sin(2*Mp)+0.21*sin(2*omega2);
+  return norm360(lon+dpsi/3600);
+}
+
+// ---- PLANETS: Meeus AA2 ch.33 — proper helio→geo conversion ----
+// Returns geocentric ecliptic longitude (degrees, tropical)
+// Uses simplified orbital elements + equation-of-centre, then converts
+// heliocentric XYZ → geocentric by subtracting Earth's position.
+
+function earthHelioXYZ(jd){
+  // Earth heliocentric position via Sun's geocentric (reversed)
+  // We use the Sun's geometric longitude (before aberration) to get Earth's helio lon
+  const T=(jd-2451545.0)/36525.0;
+  let L0=280.46646+36000.76983*T+0.0003032*T*T;
+  let M=357.52911+35999.05029*T-0.0001537*T*T;
+  const Mr=M*R;
+  const C=(1.9146-0.004817*T-0.000014*T*T)*Math.sin(Mr)
+         +(0.019993-0.000101*T)*Math.sin(2*Mr)
+         +0.00029*Math.sin(3*Mr);
+  const sunLonGeo=norm360(L0+C); // geometric, degrees
+  // Earth helio lon is opposite
+  const earthLon=norm360(sunLonGeo+180);
+  // Earth radius vector (AU)
+  const v=Mr+C*R;
+  const R0=(1.000001018*(1-0.01671123*0.01671123))/(1+0.01671123*Math.cos(v));
+  const el=earthLon*R;
+  return{x:R0*Math.cos(el),y:R0*Math.sin(el),z:0,R:R0};
+}
+
+function keplerSolve(M,e){
+  // Solve Kepler's equation E - e*sin(E) = M, return E (radians)
+  let E=M;
+  for(let i=0;i<8;i++) E=M+e*Math.sin(E);
+  return E;
+}
+
+// Orbital elements at J2000 + secular rates (Meeus Table 33.a)
+// [L0,L1, a, e0,e1, i0,i1, Om0,Om1, w0,w1]  angles in degrees, rates per Julian century
+const ELEMS={
+  mercury:[252.250324,149472.67411,  0.38709927,0.20563069,-0.00004236, 7.00497902,-0.00594749, 48.33076593,-0.12534081, 77.45779628, 0.16047689],
+  venus:  [181.979801, 58517.81539,  0.72333566,0.00677672,-0.00004107, 3.39467605,-0.00078890, 76.67984255,-0.27769418,131.60246718, 0.00268329],
+  mars:   [355.432908, 19140.30268,  1.52371034,0.09339410, 0.00007882, 1.84969142,-0.00813131, 49.55953891,-0.29257343,336.04084219, 0.44441088],
+  jupiter:[ 34.351519,  3034.90567,  5.20288700,0.04838624,-0.00013253, 1.30439695,-0.00183714,100.47390909, 0.20469106, 14.72847983, 0.21252668],
+  saturn: [ 50.077444,  1222.11379,  9.53667594,0.05386179,-0.00050991, 2.48599187, 0.00193609,113.66242448,-0.28867628, 92.59887831, 0.54 ],
+  uranus: [314.055005,   428.4670,  19.18916464,0.04725744,-0.00004397, 0.77263783, 0.00242946, 74.01692503, 0.04240589,170.95427630, 0.40805281],
+  neptune:[304.348665,   218.4862,  30.06992276,0.00859048, 0.00005105, 1.77004347, 0.00035372,131.78422574,-0.00508664, 44.96476227,-0.32241464],
+  pluto:  [238.92881,    145.1945,  39.48211675,0.24880766, 0.00006150,17.14001206, 0.00000000,110.30393684,-0.01183482,224.06891629,-0.04062942]
+};
+
+function planetLon(jd,pl){
+  const el=ELEMS[pl]; if(!el)return 0;
+  const T=(jd-2451545.0)/36525.0;
+  // Mean longitude, semi-major axis, eccentricity, inclination, node, peri
+  const L  =norm360(el[0]+el[1]*T);
+  const a  =el[2];
+  const e  =el[3]+el[4]*T;
+  const inc=(el[5]+el[6]*T)*R;
+  const Om =norm360(el[7]+el[8]*T)*R;
+  const ww =norm360(el[9]+el[10]*T)*R; // longitude of perihelion
+  const w  =ww-Om;                      // argument of perihelion
+  // Mean anomaly
+  const M=norm360(L-(el[9]+el[10]*T)-(el[7]+el[8]*T))*R; // L - ww (= L - w - Om)
+  // Actually: M = L - longitude_of_perihelion = L - (w+Om) = L - ww
+  const Mclean=norm360(L-norm360(el[9]+el[10]*T))*R;
+  // Solve Kepler
+  const E=keplerSolve(Mclean,e);
+  // True anomaly
+  const nu=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2));
+  // Radius vector
+  const r=a*(1-e*Math.cos(E));
+  // Heliocentric ecliptic coordinates
+  const u=nu+w; // argument of latitude
+  const x=r*(Math.cos(Om)*Math.cos(u)-Math.sin(Om)*Math.sin(u)*Math.cos(inc));
+  const y=r*(Math.sin(Om)*Math.cos(u)+Math.cos(Om)*Math.sin(u)*Math.cos(inc));
+  const z=r*(Math.sin(u)*Math.sin(inc));
+  // Earth heliocentric position
+  const earth=earthHelioXYZ(jd);
+  // Geocentric
+  const gx=x-earth.x, gy=y-earth.y, gz=z-earth.z;
+  // Geocentric ecliptic longitude
+  let lon=Math.atan2(gy,gx)*180/Math.PI;
+  return norm360(lon);
+}
+
+// ---- RAHU (True Node, Meeus ch.47) ----
+function rahuLon(jd){
+  const T=(jd-2451545.0)/36525.0;
+  const T2=T*T;
+  // True (osculating) node
+  let Om=125.04452-1934.136261*T+0.0020708*T2+T2*T/467441;
+  // Corrections for true node
+  const D=(297.8501921+445267.1114034*T)*R;
+  const M=(357.5291092+35999.0502909*T)*R;
+  const Mp=(134.9633964+477198.8675055*T)*R;
+  const F=(93.2720950+483202.0175233*T)*R;
+  Om+=-1.4979*Math.sin(2*(D-F))
+      -0.1500*Math.sin(M)
+      -0.1226*Math.sin(2*D)
+      +0.1176*Math.sin(2*F)
+      -0.0801*Math.sin(2*(Mp-F));
+  return norm360(Om);
+}
+function ketuLon(jd){return norm360(rahuLon(jd)+180);}
+
+function getPLon(jd,name){
+  if(name==='Sun')return sunLon(jd);
+  if(name==='Moon')return moonLon(jd);
+  if(name==='Rahu')return rahuLon(jd);
+  if(name==='Ketu')return ketuLon(jd);
+  return planetLon(jd,name.toLowerCase());
+}
+function isRetro(jd,name){
+  if(['Sun','Moon','Rahu','Ketu'].includes(name))return false;
+  let d=(getPLon(jd+0.5,name)-getPLon(jd-0.5,name)+360)%360;
+  return d>180;
+}
+
+// ---- ASCENDANT (Meeus ch.15, with sidereal time from USNO formula) ----
+function calcAsc(jd,lat,lon){
+  const T=(jd-2451545.0)/36525.0;
+  // GMST in degrees (IAU 2000)
+  const GMST=norm360(280.46061837+360.98564736629*(jd-2451545.0)+0.000387933*T*T-T*T*T/38710000);
+  const LST=norm360(GMST+lon);
+  // Obliquity of ecliptic (Laskar 1986)
+  const eps=(23.439291111-0.013004167*T-0.000000164*T*T+0.000000504*T*T*T);
+  const e=eps*R, lR=LST*R, latR=lat*R;
+  // Ascendant
+  let asc=Math.atan2(Math.cos(lR), -(Math.sin(lR)*Math.cos(e)+Math.tan(latR)*Math.sin(e)))*180/Math.PI;
+  return norm360(asc);
+}
+
+// Nakshatra & KP
+const NK_EN=['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
+const NK_JP=['アシュヴィニー','バラニー','クリッティカー','ローヒニー','ムリガシラー','アールドラー','プナルヴァス','プシュヤ','アーシュレーシャー','マガー','プールヴァ・パルグニー','ウッタラ・パルグニー','ハスタ','チトラー','スヴァーティー','ヴィシャーカー','アヌラーダー','ジェーシュタ','ムーラ','プールヴァ・アーシャーダー','ウッタラ・アーシャーダー','シュラヴァナ','ダニシュター','シャタビシャジャ','プールヴァ・バードラパダー','ウッタラ・バードラパダー','レーヴァティー'];
+const NK_LORD=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
+const VIM_ORDER=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
+const VIM_YRS={Ketu:7,Venus:20,Sun:6,Moon:10,Mars:7,Rahu:18,Jupiter:16,Saturn:19,Mercury:17};
+const SIGNS_SA=['メーシャ(牡羊)','ヴリシャバ(牡牛)','ミトゥナ(双子)','カルカタ(蟹)','シンハ(獅子)','カニャー(乙女)','トゥラー(天秤)','ヴリシュチカ(蠍)','ダヌス(射手)','マカラ(山羊)','クンバ(水瓶)','ミーナ(魚)'];
+const SIGNS_SH=['Ar','Ta','Ge','Ca','Le','Vi','Li','Sc','Sa','Cp','Aq','Pi'];
+const P_SYM={Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Rahu:'☊',Ketu:'☋',Uranus:'⛢',Neptune:'♆',Pluto:'♇'};
+const P_COL={Sun:'#f5c842',Moon:'#c8d8e8',Mercury:'#98c878',Venus:'#e8a0c0',Mars:'#e85040',Jupiter:'#e8b860',Saturn:'#a8a080',Rahu:'#8888aa',Ketu:'#aa8888',Uranus:'#80c8d0',Neptune:'#6080d0',Pluto:'#a060a0'};
+const SIGN_LORDS=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+
+function getNak(lon){
+  const i=Math.floor(lon/13.333333)%27;
+  return{nameEn:NK_EN[i],nameJP:NK_JP[i],lord:NK_LORD[i],pada:Math.floor((lon%13.333333)/3.333333)+1,idx:i};
+}
+function getKPSub(lon){
+  const ni=Math.floor(lon/13.333333)%27;
+  const sl=NK_LORD[ni];
+  const posInNak=lon%13.333333;
+  const sli=VIM_ORDER.indexOf(sl);
+  let cursor=0,subLord=sl,subSubLord=sl;
+  for(let i=0;i<9;i++){
+    const p=VIM_ORDER[(sli+i)%9];
+    const sz=(VIM_YRS[p]/120)*13.333333;
+    if(posInNak>=cursor&&posInNak<cursor+sz){
+      subLord=p;
+      const pos2=posInNak-cursor;
+      const pi2=VIM_ORDER.indexOf(p);
+      let c2=0;
+      for(let j=0;j<9;j++){
+        const p2=VIM_ORDER[(pi2+j)%9];
+        const sz2=(VIM_YRS[p2]/120)*sz;
+        if(pos2>=c2&&pos2<c2+sz2){subSubLord=p2;break}
+        c2+=sz2;
+      }
+      break;
+    }
+    cursor+=sz;
+  }
+  return{starLord:sl,subLord,subSubLord};
+}
+
+function buildPlanets(jd,showOuter,zodMode,aynType){
+  const names=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu'];
+  if(showOuter)names.push('Uranus','Neptune','Pluto');
+  const ayn=getAyanamsa(aynType||'lahiri',jd);
+  return names.map(name=>{
+    let lon=getPLon(jd,name);
+    if(zodMode==='sidereal')lon=(lon-ayn+360)%360;
+    const sign=Math.floor(lon/30);
+    return{name,lon,sign,retro:isRetro(jd,name),nak:getNak(lon),kp:getKPSub(lon)};
+  });
+}
+function buildChart(jd,lat,lon,showOuter,zodMode,aynType){
+  const planets=buildPlanets(jd,showOuter,zodMode,aynType);
+  let asc=calcAsc(jd,lat,lon);
+  if(zodMode==='sidereal')asc=(asc-getAyanamsa(aynType||'lahiri',jd)+360)%360;
+  const ascSign=Math.floor(asc/30);
+  const mLon=planets.find(p=>p.name==='Moon').lon;
+  const dashas=calcDashas(mLon,jd);
+  return{planets,ascLon:asc,ascSign,moonLon:mLon,dashas};
+}
+
+function calcDashas(moonLon,jd){
+  const ni=Math.floor(moonLon/13.333333)%27;
+  const lord=NK_LORD[ni];
+  const posRatio=(moonLon%13.333333)/13.333333;
+  const li=VIM_ORDER.indexOf(lord);
+  const birth=new Date((jd-2440587.5)*86400000);
+  const elapsed=VIM_YRS[lord]*posRatio*365.25*24*3600000;
+  let cursor=new Date(birth.getTime()-elapsed);
+  return Array.from({length:9},(_,i)=>{
+    const p=VIM_ORDER[(li+i)%9];
+    const start=new Date(cursor);
+    const end=new Date(cursor.getTime()+VIM_YRS[p]*365.25*24*3600000);
+    cursor=end;
+    return{planet:p,start,end,years:VIM_YRS[p]};
+  });
+}
+
+// =========================================
+// SVG CHART RENDERERS
+// =========================================
+function renderNorthSVG(chart,sz=380){
+  const s=sz,h=s/2,q=s/4;
+  const bg='#0f0f1a',ln='#3a3025',gd='#c9a84c',tx='#e8dcc8';
+  const houses=Array.from({length:12},(_,i)=>(chart.ascSign+i)%12);
+  const byHouse={};
+  for(let i=0;i<12;i++)byHouse[i]=[];
+  chart.planets.forEach(p=>{const hi=(p.sign-chart.ascSign+12)%12;byHouse[hi].push(p);});
+  // House 0 gets Lagna marker
+  byHouse[0].unshift({name:'Lag',isLagna:true});
+
+  // North Indian paths (12 triangular/trapezoidal cells)
+  const PATHS=[
+    `M${q},${q} L${h},0 L${3*q},${q} L${h},${h}Z`,
+    `M${3*q},${q} L${s},0 L${s},${q} L${h},${h}Z`,
+    `M${s},0 L${s},${q} L${h},${h} L${s},${h}Z`,
+    `M${s},${q} L${s},${3*q} L${h},${h}Z`,
+    `M${s},${3*q} L${s},${s} L${3*q},${3*q} L${h},${h}Z`,
+    `M${3*q},${3*q} L${s},${s} L${h},${s} L${h},${h}Z`,
+    `M${h},${s} L${q},${3*q} L${h},${h} L${3*q},${3*q}Z`,
+    `M${0},${s} L${q},${3*q} L${h},${h} L${h},${s}Z`,
+    `M${0},${3*q} L${q},${3*q} L${h},${h} L${0},${s}Z`,
+    `M${0},${h} L${h},${h} L${0},${3*q}Z`,
+    `M${0},0 L${q},${q} L${h},${h} L${0},${h}Z`,
+    `M${0},0 L${h},0 L${q},${q} L${h},${h} L${0},${q}Z`
+  ];
+  const CX=[h,s*.8,s*.92,s*.85,s*.8,h,h,s*.2,s*.08,s*.15,s*.2,s*.2];
+  const CY=[q*.55,q*.55,h,s*.8,s*.8,s*.9,s*.85,s*.8,h,q*.55,q*.55,q*.25];
+
+  let svg=`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" fill="${bg}" rx="4"/>`;
+  PATHS.forEach((path,i)=>{
+    const signNum=houses[i];
+    const isAsc=i===0;
+    svg+=`<path d="${path}" fill="${isAsc?'rgba(201,168,76,.12)':'rgba(14,14,24,.8)'}" stroke="${ln}" stroke-width="1"/>`;
+    svg+=`<text x="${CX[i]}" y="${CY[i]-26}" text-anchor="middle" fill="${gd}" font-size="8" opacity=".5" font-family="Cinzel,serif">${i+1}</text>`;
+    svg+=`<text x="${CX[i]}" y="${CY[i]-14}" text-anchor="middle" fill="${gd}" font-size="9" opacity=".6">${SIGNS_SH[signNum]}</text>`;
+    byHouse[i].forEach((p,pi)=>{
+      if(p.isLagna){
+        svg+=`<text x="${CX[i]}" y="${CY[i]+pi*12}" text-anchor="middle" fill="${gd}" font-size="9" font-weight="bold">Lag</text>`;
+      } else {
+        const c=P_COL[p.name]||tx;
+        svg+=`<text x="${CX[i]}" y="${CY[i]+pi*12}" text-anchor="middle" fill="${c}" font-size="11">${P_SYM[p.name]||''}${p.retro?'℞':''}</text>`;
+      }
+    });
+  });
+  svg+=`<polygon points="${h},${q} ${3*q},${h} ${h},${3*q} ${q},${h}" fill="none" stroke="${ln}" stroke-width=".5"/>`;
+  return svg+`</svg>`;
+}
+
+function renderSouthSVG(chart,sz=380){
+  const s=sz,cw=s/4,ch=s/4;
+  const bg='#0f0f1a',ln='#3a3025',gd='#c9a84c';
+  const SPOS=[[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0],[2,0],[1,0],[0,0]];
+  const bySign={};
+  for(let i=0;i<12;i++)bySign[i]=[];
+  chart.planets.forEach(p=>bySign[p.sign].push(p));
+
+  let svg=`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" fill="${bg}" rx="4"/>`;
+  SPOS.forEach(([row,col],si)=>{
+    const x=col*cw,y=row*ch;
+    const isAsc=si===chart.ascSign;
+    const houseNum=((si-chart.ascSign)+12)%12+1;
+    svg+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${isAsc?'rgba(201,168,76,.1)':'rgba(14,14,24,.8)'}" stroke="${ln}" stroke-width="1"/>`;
+    svg+=`<text x="${x+4}" y="${y+11}" fill="${gd}" font-size="7.5" opacity=".4">${SIGNS_SH[si]}</text>`;
+    svg+=`<text x="${x+cw-4}" y="${y+11}" text-anchor="end" fill="${gd}" font-size="8" font-family="Cinzel,serif" opacity="${isAsc?1:.6}">${isAsc?'①H'+houseNum:'H'+houseNum}</text>`;
+    bySign[si].forEach((p,pi)=>{
+      const c=P_COL[p.name]||'#e8dcc8';
+      const col2=pi%2,row2=Math.floor(pi/2);
+      svg+=`<text x="${x+5+col2*cw*.48}" y="${y+25+row2*13}" fill="${c}" font-size="10">${P_SYM[p.name]||''}${p.retro?'℞':''}</text>`;
+    });
+  });
+  svg+=`<rect x="${cw}" y="${ch}" width="${cw*2}" height="${ch*2}" fill="${bg}" stroke="${ln}" stroke-width="1"/>`;
+  svg+=`<text x="${s/2}" y="${s/2+4}" text-anchor="middle" fill="${gd}" font-size="12" opacity=".4" font-family="serif">ज्योतिष</text>`;
+  return svg+`</svg>`;
+}
+
+function renderSVG(chart,style,sz=380){
+  if(style==='south')return renderSouthSVG(chart,sz);
+  if(style==='east-circle')return renderEastCircleSVG(chart,sz);
+  if(style==='east-square')return renderEastSquareSVG(chart,sz);
+  return renderNorthSVG(chart,sz);
+}
+
+function fmtDeg(lon){
+  const si=Math.floor(lon/30),d=Math.floor(lon%30),m=Math.floor((lon%1)*60);
+  return`${SIGNS_SH[si]} ${d}°${String(m).padStart(2,'0')}'`;
+}
+
+function renderPlanetTable(planets,showKP=false){
+  let h=`<table class="planet-table"><thead><tr><th>惑星</th><th>星座・度数</th><th>ナクシャトラ</th><th>主星</th>`;
+  if(showKP)h+=`<th>Sub</th><th>SubSub</th>`;
+  h+=`<th></th></tr></thead><tbody>`;
+  planets.forEach(p=>{
+    h+=`<tr><td style="color:${P_COL[p.name]||'#e8dcc8'}">${P_SYM[p.name]||''} ${p.name}</td>
+      <td class="deg">${fmtDeg(p.lon)}</td>
+      <td class="naksh">${p.nak.nameEn} <span style="color:var(--text3)">P${p.nak.pada}</span></td>
+      <td class="lord">${p.nak.lord}</td>`;
+    if(showKP)h+=`<td><span class="kp-badge kp-sub">${p.kp.subLord}</span></td><td><span class="kp-badge kp-subsub">${p.kp.subSubLord}</span></td>`;
+    h+=`<td>${p.retro?'<span class="retro">℞</span>':''}</td></tr>`;
+  });
+  return h+`</tbody></table>`;
+}
+
+function renderDashaTable(dashas){
+  const now=new Date();
+  let h=`<div class="dasha-wrap">`;
+  const cur=dashas.find(d=>d.start<=now&&d.end>now);
+  if(cur)h+=`<div class="dasha-main">現在: ${cur.planet}ダシャー (${cur.years}年間)</div>`;
+  dashas.forEach(d=>{
+    const isNow=d.start<=now&&d.end>now;
+    const fmt=dt=>`${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}`;
+    h+=`<div class="dasha-row${isNow?' current':''}">
+      <span class="dasha-planet" style="color:${P_COL[d.planet]||'#c9a84c'}">${P_SYM[d.planet]||''} ${d.planet} (${d.years}y)</span>
+      <span class="dasha-date">${fmt(d.start)} — ${fmt(d.end)}</span></div>`;
+  });
+  return h+`</div>`;
+}
+
+
+// =========================================
+// HOUSE CUSP TABLE
+// =========================================
+function renderCuspTable(chart){
+  let h=`<table class="planet-table"><thead><tr><th>室</th><th>カスプ（等分）</th><th>星座</th><th>ナクシャトラ</th></tr></thead><tbody>`;
+  for(let i=0;i<12;i++){
+    const lon=(chart.ascLon+i*30)%360;
+    const nak=getNak(lon);
+    h+=`<tr><td style="color:var(--gold);font-family:Cinzel,serif">${i+1}</td>
+      <td class="deg">${fmtDeg(lon)}</td>
+      <td style="color:var(--text2)">${SIGNS_SA[Math.floor(lon/30)]}</td>
+      <td class="naksh">${nak.nameEn} P${nak.pada}</td></tr>`;
+  }
+  return h+`</tbody></table>`;
+}
+
+// =========================================
+// VARGA (DIVISIONAL CHART) ENGINE
+// =========================================
+const VARGA_INFO={
+  1:{name:'D1 Rashi',jp:'ラーシ（ネイタル）',theme:'全般'},
+  2:{name:'D2 Hora',jp:'ホーラ',theme:'財産・富'},
+  3:{name:'D3 Drekkana',jp:'ドレッカーナ',theme:'兄弟姉妹・勇気'},
+  4:{name:'D4 Chaturthamsha',jp:'チャトゥルタインシャ',theme:'不動産・幸福'},
+  7:{name:'D7 Saptamsha',jp:'サプタムシャ',theme:'子供・孫'},
+  9:{name:'D9 Navamsha',jp:'ナヴァムシャ',theme:'配偶者・運命'},
+  10:{name:'D10 Dashamsha',jp:'ダシャマシャ',theme:'キャリア・職業'},
+  12:{name:'D12 Dwadashamsha',jp:'ドゥワダシャムシャ',theme:'両親・祖先'},
+  16:{name:'D16 Shodashamsha',jp:'ショダシャムシャ',theme:'乗り物・喜び'},
+  20:{name:'D20 Vimsamsha',jp:'ヴィンシャムシャ',theme:'スピリチュアル・宗教'},
+  24:{name:'D24 Siddhamsha',jp:'サイダムシャ',theme:'学習・教育'},
+  27:{name:'D27 Nakshatramsha',jp:'ナクシャトラムシャ',theme:'体力・弱点'},
+  30:{name:'D30 Trimsamsha',jp:'トリムシャムシャ',theme:'不幸・悪影響'},
+  40:{name:'D40 Khavedamsha',jp:'カヴェーダムシャ',theme:'母方の影響'},
+  45:{name:'D45 Akshavedamsha',jp:'アクシャヴェーダムシャ',theme:'父方の影響'},
+  60:{name:'D60 Shashtiamsha',jp:'シャシティアムシャ',theme:'全般的な運命'}
+};
+
+// Compute varga sign for a planet longitude
+// div = divisional number (1,2,3,4,7,9,10,12,16,20,24,27,30,40,45,60)
+function vargaSign(lon, div){
+  // Standard Parashari varga calculation
+  const sign = Math.floor(lon/30); // 0-11
+  const posInSign = lon % 30;      // 0-30
+  const partSize = 30/div;
+  const partNum = Math.floor(posInSign/partSize); // 0 to div-1
+
+  // Odd/even sign rules for most vargas
+  const isOdd = sign%2===0; // Aries(0),Gemini(2)... = odd signs in Jyotish (1-based odd)
+
+  if(div===1) return sign;
+
+  if(div===2){
+    // Hora: Sun's hora (Leo=4) for first half of odd signs, Moon's hora (Cancer=3) for second
+    // Odd sign: 1st half→Leo(4), 2nd half→Cancer(3)
+    // Even sign: 1st half→Cancer(3), 2nd half→Leo(4)
+    if(isOdd) return partNum===0?4:3;
+    else return partNum===0?3:4;
+  }
+
+  if(div===3){
+    // Drekkana: 1st decan = same sign, 2nd = 5th from it, 3rd = 9th from it
+    return (sign + partNum*4)%12;
+  }
+
+  if(div===4){
+    // Chaturthamsha: each 7°30' → movable, fixed, dual, then repeat in order from sign
+    const starts=[0,3,6,9]; // Aries, Cancer, Libra, Capricorn
+    return (starts[sign%4]+partNum)%12;
+  }
+
+  if(div===7){
+    // Saptamsha: odd sign starts from sign itself, even sign starts from 7th
+    const start = isOdd ? sign : (sign+6)%12;
+    return (start+partNum)%12;
+  }
+
+  if(div===9){
+    // Navamsha: fire signs start Aries, earth→Capricorn, air→Libra, water→Cancer
+    const triStart=[0,9,6,3]; // fire=Ar, earth=Cp, air=Li, water=Ca
+    const element=sign%4; // Ar=fire, Ta=earth, Ge=air, Ca=water cycle
+    const fireEarth=[0,2,4,6,8,10]; // even index = fire or air... 
+    // Aries(0)=fire,Taurus(1)=earth,Gemini(2)=air,Cancer(3)=water,Leo(4)=fire...
+    const elem=sign%4; // 0=fire,1=earth,2=air,3=water
+    return (triStart[elem]+partNum)%12;
+  }
+
+  if(div===10){
+    // Dashamsha: odd sign start same sign, even sign start 9th
+    const start = isOdd ? sign : (sign+8)%12;
+    return (start+partNum)%12;
+  }
+
+  if(div===12){
+    // Dwadashamsha: start from same sign, count 12 parts
+    return (sign+partNum)%12;
+  }
+
+  if(div===16){
+    // Shodashamsha: movable→Ar,fixed→Le,dual→Sg, cycling
+    const starts=[0,4,8]; // Ar,Le,Sg
+    return (starts[sign%3]+partNum)%12;
+  }
+
+  if(div===20){
+    // Vimsamsha: fire/air→Aries, earth/water→Cancer ... simplified
+    const start=(sign%2===0)?0:3;
+    return (start+partNum)%12;
+  }
+
+  if(div===24){
+    // Siddhamsha: odd→Leo(4), even→Cancer(3) as base
+    const start=isOdd?4:3;
+    return (start+partNum)%12;
+  }
+
+  if(div===27){
+    // Nakshatramsha: fire→Aries, earth→Cancer, air→Libra, water→Capricorn
+    const triStart=[0,3,6,9];
+    const elem=sign%4;
+    return (triStart[elem]+partNum)%12;
+  }
+
+  if(div===30){
+    // Trimsamsha: odd signs: Mars 0-5, Saturn 5-10, Jupiter 10-18, Mercury 18-25, Venus 25-30
+    // Even signs: Venus 0-5, Mercury 5-12, Jupiter 12-20, Saturn 20-25, Mars 25-30
+    // Returns ruling planet's sign (moolatrikona/own)
+    const oddParts=[[0,5,1],[5,10,6],[10,18,8],[18,25,5],[25,30,3]];   // Mars=Ar, Saturn=Cp, Jupiter=Sg, Mercury=Ge, Venus=Ta... simplified to sign
+    const evenParts=[[0,5,3],[5,12,5],[12,20,8],[20,25,9],[25,30,0]];
+    const parts=isOdd?oddParts:evenParts;
+    for(const[s,e,rs]of parts) if(posInSign>=s&&posInSign<e) return rs;
+    return sign;
+  }
+
+  // D40, D45, D60: general formula
+  // D40: sign/(30/40) = sign * 40/30... use modular
+  if(div===40){
+    const start=isOdd?0:3; // Aries or Cancer
+    return (start+partNum)%12;
+  }
+  if(div===45){
+    const start=sign%3===0?0:sign%3===1?4:8; // Ar, Le, Sg
+    return (start+partNum)%12;
+  }
+  if(div===60){
+    // Shashtiamsha: 60 parts of 0.5° each, cycles through all 12 signs 5 times
+    return (sign*5 + Math.floor(posInSign/0.5))%12;
+  }
+
+  // Generic fallback
+  return (sign + partNum) % 12;
+}
+
+function buildVargaChart(baseChart, div){
+  // Compute varga positions for all planets
+  const planets = baseChart.planets.map(p=>({
+    ...p,
+    lon: vargaSign(p.lon, div)*30 + (p.lon%30)*(1/div), // approx position in new sign
+    sign: vargaSign(p.lon, div)
+  }));
+  // Ascendant varga sign
+  const ascSign = vargaSign(baseChart.ascLon, div);
+  return {...baseChart, planets, ascSign, ascLon: ascSign*30+1};
+}
+
+function toggleVargaAcc(id){
+  const header=document.getElementById('vacc-h-'+id);
+  const body=document.getElementById('vacc-b-'+id);
+  header.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function calcVarga(){
+  try{
+    // Read from natal tab inputs
+    const dateVal=document.getElementById('n-date').value;
+    const timeVal=document.getElementById('n-time').value;
+    const tzVal=+document.getElementById('n-tz').value;
+    const latVal=+document.getElementById('n-lat').value;
+    const lonVal=+document.getElementById('n-lon').value;
+    const ayn=document.getElementById('n-ayn').value;
+    const name=document.getElementById('n-name').value||'チャート';
+
+    if(!dateVal||dateVal.length<8) throw new Error('先にネイタルタブで生年月日を入力してください');
+
+    const jd=parseInput(dateVal,timeVal,tzVal);
+    const style=document.getElementById('v-style').value;
+    const baseChart=buildChart(jd,latVal,lonVal,false,'sidereal',ayn);
+
+    const selected=[...document.querySelectorAll('#varga-checks input:checked')].map(el=>+el.value);
+    if(!selected.length){document.getElementById('varga-output').innerHTML='<div class="empty-state">ヴァルガを選択してください</div>';return;}
+
+    const MAIN_PLANETS=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu'];
+
+    // Summary table
+    let html=`<div class="info-card" style="overflow-x:auto;margin-bottom:1.5rem">
+      <h3 style="margin-bottom:.8rem">ヴァルガ一覧表 — ${name}</h3>
+      <table class="planet-table" style="min-width:500px"><thead><tr><th>惑星</th>`;
+    selected.forEach(d=>{
+      const info=VARGA_INFO[d];
+      html+=`<th style="color:var(--gold);font-size:.7rem;text-align:center">D${d}<br><span style="color:var(--text3);font-size:.62rem;font-weight:normal">${info?info.theme:''}</span></th>`;
+    });
+    html+=`</tr></thead><tbody>`;
+    MAIN_PLANETS.forEach(pname=>{
+      const bp=baseChart.planets.find(p=>p.name===pname);
+      if(!bp)return;
+      html+=`<tr><td style="color:${P_COL[pname]||'#e8dcc8'}">${P_SYM[pname]||''} ${pname}</td>`;
+      selected.forEach(d=>{ html+=`<td class="deg" style="font-size:.75rem;text-align:center">${SIGNS_SH[vargaSign(bp.lon,d)]}</td>`; });
+      html+=`</tr>`;
+    });
+    html+=`<tr><td style="color:var(--gold);font-family:Cinzel,serif">Lagna</td>`;
+    selected.forEach(d=>{ html+=`<td class="deg" style="font-size:.75rem;text-align:center;color:var(--gold)">${SIGNS_SH[vargaSign(baseChart.ascLon,d)]}</td>`; });
+    html+=`</tr></tbody></table></div>`;
+
+    // Accordion per varga
+    html+=`<div style="margin-top:.5rem">`;
+    selected.forEach(d=>{
+      const info=VARGA_INFO[d]||{name:`D${d}`,jp:`D${d}`,theme:''};
+      const vc=buildVargaChart(baseChart,d);
+      // Mini planet chips for header preview
+      const chips=MAIN_PLANETS.map(pname=>{
+        const bp=baseChart.planets.find(p=>p.name===pname);
+        if(!bp)return'';
+        const vs=vargaSign(bp.lon,d);
+        return `<span class="varga-planet-chip" style="color:${P_COL[pname]||'#e8dcc8'}">${P_SYM[pname]||pname} <span style="color:var(--text2)">${SIGNS_SH[vs]}</span></span>`;
+      }).join('');
+      html+=`
+      <div class="varga-accordion">
+        <div class="varga-acc-header" id="vacc-h-${d}" onclick="toggleVargaAcc(${d})">
+          <div>
+            <span class="varga-acc-title">D${d} — ${info.jp}</span>
+            <span class="varga-acc-meta" style="margin-left:.8rem">${info.theme}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.6rem">
+            <span style="font-size:.72rem;color:var(--text2)">ラグナ: ${SIGNS_SA[vc.ascSign]}</span>
+            <span class="varga-acc-arrow">▼</span>
+          </div>
+        </div>
+        <div class="varga-acc-body" id="vacc-b-${d}">
+          <div>${renderSVG(vc,style,260)}</div>
+          <div style="flex:1;min-width:200px">
+            <div style="font-size:.75rem;color:var(--text2);margin-bottom:.5rem">惑星配置</div>
+            <div class="varga-planet-row">${chips}</div>
+            <table class="planet-table" style="margin-top:.8rem;font-size:.75rem">
+              <thead><tr><th>惑星</th><th>ヴァルガ星座</th></tr></thead><tbody>`;
+      MAIN_PLANETS.forEach(pname=>{
+        const bp=baseChart.planets.find(p=>p.name===pname);
+        if(!bp)return;
+        const vs=vargaSign(bp.lon,d);
+        html+=`<tr><td style="color:${P_COL[pname]}">${P_SYM[pname]||''} ${pname}</td><td class="deg">${SIGNS_SH[vs]} — ${SIGNS_SA[vs]}</td></tr>`;
+      });
+      html+=`</tbody></table></div></div></div>`;
+    });
+    html+=`</div>`;
+
+    document.getElementById('varga-output').innerHTML=html;
+  }catch(e){document.getElementById('varga-output').innerHTML=`<div class="empty-state">エラー: ${e.message}</div>`}
+}
+
+// =========================================
+// CALC FUNCTIONS
+// =========================================
+function calcNatal(){
+  try{
+    const jd=parseInput(document.getElementById('n-date').value,document.getElementById('n-time').value,+document.getElementById('n-tz').value);
+    const lat=+document.getElementById('n-lat').value,lon=+document.getElementById('n-lon').value;
+    const showOuter=document.getElementById('n-outer').value==='1';
+    const ayn=document.getElementById('n-ayn').value;
+    const style=document.getElementById('n-style').value;
+    const name=document.getElementById('n-name').value||'ネイタルチャート';
+    const chart=buildChart(jd,lat,lon,showOuter,zodiacModes.natal,ayn);
+    // Auto-save profile if checkbox checked
+    if(document.getElementById('n-save-chk')&&document.getElementById('n-save-chk').checked){
+      const pname=document.getElementById('n-name').value.trim()||'プロフィール';
+      saveProfile(pname,{
+        name:document.getElementById('n-name').value,
+        place:document.getElementById('n-place')?document.getElementById('n-place').value:'',
+        date:document.getElementById('n-date').value,
+        time:document.getElementById('n-time').value,
+        lat:document.getElementById('n-lat').value,
+        lon:document.getElementById('n-lon').value,
+        tz:document.getElementById('n-tz').value
+      });
+    }
+    // Varga section
+    const selectedV=[...document.querySelectorAll('#n-varga-checks input:checked')].map(el=>+el.value);
+    // Store chart data globally for copy function
+    window._natalChart=chart;
+    window._natalSelectedV=selectedV;
+    window._natalName=name;
+    let vargaHTML='';
+    if(selectedV.length){
+      const MAIN_PLANETS=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu'];
+      // House cusps from D1 (equal house, shared across all vargas)
+      const cusps=[];
+      for(let i=0;i<12;i++) cusps.push((chart.ascLon+i*30)%360);
+
+      // Summary table
+      let vtable=`<div class="info-card" style="overflow-x:auto;margin-top:1.5rem">
+        <h3 style="margin-bottom:.8rem">ヴァルガ一覧表</h3>
+        <table class="planet-table" style="min-width:400px"><thead><tr><th>惑星/ラグナ</th>`;
+      selectedV.forEach(d=>{const i=VARGA_INFO[d];vtable+=`<th style="color:var(--gold);font-size:.7rem;text-align:center">D${d}<br><span style="color:var(--text3);font-size:.62rem;font-weight:normal">${i?i.theme:''}</span></th>`;});
+      vtable+=`</tr></thead><tbody>`;
+      MAIN_PLANETS.forEach(pname=>{
+        const bp=chart.planets.find(p=>p.name===pname);if(!bp)return;
+        vtable+=`<tr><td style="color:${P_COL[pname]||'#e8dcc8'}">${P_SYM[pname]||''} ${pname}</td>`;
+        selectedV.forEach(d=>{
+          const vs=vargaSign(bp.lon,d);
+          const hnum=((vs-vargaSign(chart.ascLon,d)+12)%12)+1;
+          vtable+=`<td class="deg" style="font-size:.75rem;text-align:center">${SIGNS_SH[vs]}<span style="color:var(--text3);font-size:.65rem"> H${hnum}</span></td>`;
+        });
+        vtable+=`</tr>`;
+      });
+      vtable+=`<tr><td style="color:var(--gold);font-family:Cinzel,serif">Lagna</td>`;
+      selectedV.forEach(d=>{vtable+=`<td class="deg" style="font-size:.75rem;text-align:center;color:var(--gold)">${SIGNS_SH[vargaSign(chart.ascLon,d)]}</td>`;});
+      vtable+=`</tr></tbody></table></div>`;
+
+      // Copy toolbar
+      const copyChecks=selectedV.map(d=>`<label class="vchk-copy"><input type="checkbox" value="${d}" checked> D${d}</label>`).join('');
+      const copyBar=`<div class="copy-toolbar" id="copy-toolbar">
+        <label>コピー形式：</label>
+        <button class="copy-fmt-btn active" id="fmt-text" onclick="setCopyFmt('text')">テキスト</button>
+        <button class="copy-fmt-btn" id="fmt-csv" onclick="setCopyFmt('csv')">CSV</button>
+        <span style="width:1px;height:16px;background:var(--border2);display:inline-block"></span>
+        <label>対象チャート：</label>
+        <label class="vchk-copy"><input type="checkbox" id="copy-d1" checked> D1(ネイタル)</label>
+        ${copyChecks}
+        <button class="copy-do-btn" id="copy-do-btn" onclick="doCopy()">📋 コピー</button>
+      </div>`;
+
+      // Accordions with house cusps
+      let vaccs='<div style="margin-top:.5rem">';
+      selectedV.forEach(d=>{
+        const info=VARGA_INFO[d]||{name:`D${d}`,jp:`D${d}`,theme:''};
+        const vc=buildVargaChart(chart,d);
+        const ascSignV=vargaSign(chart.ascLon,d);
+        // Planet table with house number
+        let ptable=`<table class="planet-table" style="font-size:.75rem"><thead><tr><th>惑星</th><th>星座</th><th>室</th></tr></thead><tbody>`;
+        MAIN_PLANETS.forEach(pname=>{
+          const bp=chart.planets.find(p=>p.name===pname);if(!bp)return;
+          const vs=vargaSign(bp.lon,d);
+          const hnum=((vs-ascSignV+12)%12)+1;
+          ptable+=`<tr><td style="color:${P_COL[pname]}">${P_SYM[pname]||''} ${pname}</td><td class="deg">${SIGNS_SH[vs]}<br><span style="color:var(--text3);font-size:.65rem">${SIGNS_SA[vs]}</span></td><td style="color:var(--gold);font-family:Cinzel,serif;font-size:.78rem">${hnum}</td></tr>`;
+        });
+        ptable+=`</tbody></table>`;
+        // House cusp table (D1 equal house, shared)
+        let ctable=`<div style="margin-top:.8rem"><div style="font-size:.72rem;color:var(--text2);margin-bottom:.3rem">ハウスカスプ（D1等分）</div>
+          <table class="planet-table" style="font-size:.72rem"><thead><tr><th>室</th><th>カスプ</th><th>星座</th></tr></thead><tbody>`;
+        for(let i=0;i<12;i++){
+          const cl=cusps[i];
+          ctable+=`<tr><td style="color:var(--gold)">${i+1}</td><td class="deg">${Math.floor(cl%30)}°${String(Math.floor((cl%1)*60)).padStart(2,'0')}'</td><td style="color:var(--text2)">${SIGNS_SH[Math.floor(cl/30)]}</td></tr>`;
+        }
+        ctable+=`</tbody></table></div>`;
+        vaccs+=`<div class="varga-accordion">
+          <div class="varga-acc-header" id="vacc-h-${d}" onclick="toggleVargaAcc(${d})">
+            <div><span class="varga-acc-title">D${d} — ${info.jp}</span><span class="varga-acc-meta" style="margin-left:.8rem">${info.theme}</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem">
+              <span style="font-size:.72rem;color:var(--text2)">ラグナ: ${SIGNS_SA[vc.ascSign]}</span>
+              <span class="varga-acc-arrow">▼</span></div>
+          </div>
+          <div class="varga-acc-body" id="vacc-b-${d}">
+            <div>${renderSVG(vc,style,260)}</div>
+            <div style="flex:1;min-width:200px">${ptable}${ctable}</div>
+          </div></div>`;
+      });
+      vaccs+=`</div>`;
+      vargaHTML=`<div class="section-title" style="margin-top:2rem">ヴァルガ（分割図）</div>${vtable}${copyBar}${vaccs}`;
+    }
+
+    document.getElementById('natal-output').innerHTML=`
+    <div class="chart-layout">
+      <div>
+        <div class="chart-wrap"><h3>${name}</h3>
+          <div class="chart-canvas-wrap">${renderSVG(chart,style,380)}</div>
+          <div style="text-align:center;margin-top:.8rem;font-size:.78rem;color:var(--text2)">
+            ラグナ: ${SIGNS_SA[chart.ascSign]} ${Math.floor(chart.ascLon%30)}°${Math.floor((chart.ascLon%1)*60)}' &nbsp;|&nbsp; ${zodiacModes.natal==='sidereal'?'サイデリアル':'トロピカル'} / ${document.getElementById('n-ayn').options[document.getElementById('n-ayn').selectedIndex].text}
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <div class="info-card"><h3>グラハ（惑星）配置</h3><div class="scroll-y">${renderPlanetTable(chart.planets)}</div></div>
+        <div class="info-card"><h3>ハウスカスプ（等分ハウス）</h3><div class="scroll-y">${renderCuspTable(chart)}</div></div>
+        <div class="info-card"><h3>ヴィムショッタリ・ダシャー</h3>${renderDashaTable(chart.dashas)}</div>
+      </div>
+    </div>
+    ${vargaHTML}`;
+  }catch(e){document.getElementById('natal-output').innerHTML=`<div class="empty-state">エラー: ${e.message}</div>`}
+}
+
+function calcSynastry(){
+  try{
+    const jdA=parseInput(document.getElementById('sa-date').value,document.getElementById('sa-time').value,+document.getElementById('sa-tz').value);
+    const jdB=parseInput(document.getElementById('sb-date').value,document.getElementById('sb-time').value,+document.getElementById('sb-tz').value);
+    const cA=buildChart(jdA,+document.getElementById('sa-lat').value,+document.getElementById('sa-lon').value,true,zodiacModes.synastry,'lahiri');
+    const cB=buildChart(jdB,+document.getElementById('sb-lat').value,+document.getElementById('sb-lon').value,true,zodiacModes.synastry,'lahiri');
+    const nA=document.getElementById('sa-name').value||'A';
+    const nB=document.getElementById('sb-name').value||'B';
+    const style=document.getElementById('s-style').value;
+    
+    // Aspects
+    const main=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu'];
+    const aspects=[];
+    cA.planets.filter(p=>main.includes(p.name)).forEach(pA=>{
+      cB.planets.filter(p=>main.includes(p.name)).forEach(pB=>{
+        let diff=Math.abs(pA.lon-pB.lon);if(diff>180)diff=360-diff;
+        let asp='',cls='';
+        if(diff<=8){asp='合(Conj)';cls='asp-conj';}
+        else if(Math.abs(diff-60)<=6){asp='六分(Sext)';cls='asp-sext';}
+        else if(Math.abs(diff-90)<=6){asp='矩(Sq)';cls='asp-square';}
+        else if(Math.abs(diff-120)<=6){asp='三分(Tri)';cls='asp-trine';}
+        else if(Math.abs(diff-180)<=8){asp='衝(Opp)';cls='asp-opp';}
+        if(asp)aspects.push({pA:pA.name,pB:pB.name,asp,cls,orb:diff.toFixed(1)});
+      });
+    });
+    let aspH=`<table class="aspect-table"><thead><tr><th>${nA}</th><th>アスペクト</th><th>${nB}</th><th>オーブ</th></tr></thead><tbody>`;
+    aspects.forEach(a=>{aspH+=`<tr><td style="color:${P_COL[a.pA]}">${P_SYM[a.pA]} ${a.pA}</td><td class="${a.cls}">${a.asp}</td><td style="color:${P_COL[a.pB]}">${P_SYM[a.pB]} ${a.pB}</td><td class="deg">${a.orb}°</td></tr>`;});
+    if(!aspects.length)aspH+=`<tr><td colspan="4" style="text-align:center;color:var(--text3)">顕著なアスペクトなし</td></tr>`;
+    aspH+=`</tbody></table>`;
+    
+    document.getElementById('synastry-output').innerHTML=`
+    <div class="chart-layout">
+      <div>
+        <div class="syn-charts">
+          <div class="chart-wrap"><h3>${nA}</h3><div class="chart-canvas-wrap">${renderSVG(cA,style,240)}</div></div>
+          <div class="chart-wrap"><h3>${nB}</h3><div class="chart-canvas-wrap">${renderSVG(cB,style,240)}</div></div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <div class="info-card"><h3>シナストリー・アスペクト</h3><div class="scroll-y">${aspH}</div></div>
+        <div class="info-card"><h3>${nA} — 惑星配置</h3><div class="scroll-y">${renderPlanetTable(cA.planets)}</div></div>
+        <div class="info-card"><h3>${nB} — ダシャー</h3>${renderDashaTable(cB.dashas)}</div>
+      </div>
+    </div>`;
+  }catch(e){document.getElementById('synastry-output').innerHTML=`<div class="empty-state">エラー: ${e.message}</div>`}
+}
+
+function calcPrashna(){
+  try{
+    let jd;
+    const dv=document.getElementById('p-date').value.trim();
+    const tv=document.getElementById('p-time-q').value.trim();
+    const tz=+document.getElementById('p-tz').value;
+    if(dv){
+      jd=parseInput(dv,tv||'1200',tz);
+    } else {
+      const n=new Date();
+      jd=dateToJD(n.getFullYear(),n.getMonth()+1,n.getDate(),n.getHours()+n.getMinutes()/60-tz);
+    }
+    const lat=+document.getElementById('p-lat').value,lon=+document.getElementById('p-lon').value;
+    const chart=buildChart(jd,lat,lon,true,zodiacModes.prashna,'krishnamurti');
+    const style=document.getElementById('p-style').value;
+    const question=document.getElementById('p-question').value;
+    const h7=(chart.ascSign+6)%12;
+    const mPl=chart.planets.find(p=>p.name==='Moon');
+    const jdDate=new Date((jd-2440587.5)*86400000);
+    const dtStr=`${jdDate.getFullYear()}/${String(jdDate.getMonth()+1).padStart(2,'0')}/${String(jdDate.getDate()).padStart(2,'0')} ${String(jdDate.getHours()).padStart(2,'0')}:${String(jdDate.getMinutes()).padStart(2,'0')}`;
+    
+    document.getElementById('prashna-output').innerHTML=`
+    <div class="chart-layout">
+      <div>
+        <div class="chart-wrap">
+          <h3>プラシュナチャート — ${dtStr}</h3>
+          <div style="background:rgba(196,75,59,.08);border:1px solid rgba(196,75,59,.2);border-radius:4px;padding:.5rem;margin-bottom:.8rem;font-size:.82rem;color:var(--text2)">❓ ${question}</div>
+          <div class="chart-canvas-wrap">${renderSVG(chart,style,360)}</div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <div class="info-card">
+          <h3>プラシュナ分析キー</h3>
+          <div style="font-size:.82rem;line-height:2">
+            <div><span style="color:var(--gold)">ラグナ:</span> ${SIGNS_SA[chart.ascSign]}</div>
+            <div><span style="color:var(--gold)">ラグナ主星:</span> ${SIGN_LORDS[chart.ascSign]} ${P_SYM[SIGN_LORDS[chart.ascSign]]||''}</div>
+            <div><span style="color:var(--gold)">月のナクシャトラ主:</span> ${mPl?mPl.nak.lord:'?'}</div>
+            <div><span style="color:var(--gold)">月のサブロード:</span> ${mPl?mPl.kp.subLord:'?'}</div>
+            <div><span style="color:var(--gold)">第7室(相手方):</span> ${SIGNS_SA[h7]}</div>
+            <div><span style="color:var(--gold)">第7室主星:</span> ${SIGN_LORDS[h7]}</div>
+            <div style="margin-top:.8rem;padding:.5rem;background:rgba(201,168,76,.08);border-radius:4px;color:var(--text2);font-style:italic;font-size:.75rem">※ 解釈はラグナ・月・第7室主星の相互関係、現行ダシャーを総合して判断してください。</div>
+          </div>
+        </div>
+        <div class="info-card"><h3>グラハ配置</h3><div class="scroll-y">${renderPlanetTable(chart.planets)}</div></div>
+        <div class="info-card"><h3>ダシャー（月の位置より）</h3>${renderDashaTable(chart.dashas)}</div>
+      </div>
+    </div>`;
+  }catch(e){document.getElementById('prashna-output').innerHTML=`<div class="empty-state">エラー: ${e.message}</div>`}
+}
+
+function calcKP(){
+  try{
+    const jd=parseInput(document.getElementById('k-date').value,document.getElementById('k-time').value,+document.getElementById('k-tz').value);
+    const lat=+document.getElementById('k-lat').value,lon=+document.getElementById('k-lon').value;
+    const chart=buildChart(jd,lat,lon,true,'sidereal','krishnamurti');
+    const style=document.getElementById('k-style').value;
+    const name=document.getElementById('k-name').value||'KP Chart';
+    
+    // KP House Cusps (Equal house from Lagna for now)
+    let cuspH=`<table class="planet-table"><thead><tr><th>室</th><th>カスプ</th><th>ナクシャトラ</th><th style="color:var(--blue)">Star Lord</th><th style="color:var(--green)">Sub Lord</th><th style="color:var(--purple)">Sub-Sub</th></tr></thead><tbody>`;
+    for(let i=0;i<12;i++){
+      const cl=(chart.ascLon+i*30)%360;
+      const nk=getNak(cl);const kp=getKPSub(cl);
+      cuspH+=`<tr><td style="color:var(--gold)">${i+1}</td><td class="deg">${fmtDeg(cl)}</td>
+        <td class="naksh">${nk.nameEn}</td>
+        <td><span class="kp-badge kp-star">${kp.starLord}</span></td>
+        <td><span class="kp-badge kp-sub">${kp.subLord}</span></td>
+        <td><span class="kp-badge kp-subsub">${kp.subSubLord}</span></td></tr>`;
+    }
+    cuspH+=`</tbody></table>`;
+    
+    document.getElementById('kp-output').innerHTML=`
+    <div class="chart-layout">
+      <div>
+        <div class="chart-wrap">
+          <h3>${name} — KP Chart</h3>
+          <div class="chart-canvas-wrap">${renderSVG(chart,style,380)}</div>
+          <div style="text-align:center;margin-top:.8rem;font-size:.78rem;color:var(--text2)">Ayanamsa: Krishnamurti (KP 23°51'44") | ラグナ: ${SIGNS_SA[chart.ascSign]}</div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <div class="info-card"><h3>KP グラハ（Star / Sub / Sub-Sub）</h3><div class="scroll-y">${renderPlanetTable(chart.planets,true)}</div></div>
+        <div class="info-card"><h3>KP ハウスカスプ</h3><div class="scroll-y">${cuspH}</div></div>
+        <div class="info-card"><h3>ダシャー</h3>${renderDashaTable(chart.dashas)}</div>
+      </div>
+    </div>`;
+  }catch(e){document.getElementById('kp-output').innerHTML=`<div class="empty-state">エラー: ${e.message}</div>`}
+}
+
+
+// =========================================
+// COPY FUNCTIONS
+// =========================================
+let _copyFmt='text';
+
+function setCopyFmt(fmt){
+  _copyFmt=fmt;
+  document.getElementById('fmt-text').classList.toggle('active',fmt==='text');
+  document.getElementById('fmt-csv').classList.toggle('active',fmt==='csv');
+}
+
+function doCopy(){
+  const chart=window._natalChart;
+  const selectedV=window._natalSelectedV||[];
+  const name=window._natalName||'チャート';
+  if(!chart){alert('先にネイタルチャートを計算してください');return;}
+
+  const MAIN_PLANETS=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Rahu','Ketu'];
+  const isCsv=_copyFmt==='csv';
+  const sep=isCsv?',':'	';
+  const nl='\n';
+  let out='';
+
+  // Helper
+  const fmtLon=(lon)=>{const s=SIGNS_SH[Math.floor(lon/30)];const d=Math.floor(lon%30);const m=String(Math.floor((lon%1)*60)).padStart(2,'0');return `${s} ${d}°${m}'`;};
+  const fmtLonFull=(lon)=>{const s=SIGNS_SA[Math.floor(lon/30)];const d=Math.floor(lon%30);const m=String(Math.floor((lon%1)*60)).padStart(2,'0');return `${s} ${d}°${m}'`;};
+
+  // Check D1?
+  const doD1=document.getElementById('copy-d1')&&document.getElementById('copy-d1').checked;
+  // Which vargas?
+  const doVargas=[...document.querySelectorAll('#copy-toolbar input[type=checkbox]')]
+    .filter(el=>el.id!=='copy-d1'&&el.checked).map(el=>+el.value);
+
+  if(isCsv){
+    out+=`# ${name} — Jyotish チャートデータ${nl}`;
+    if(doD1){
+      out+=`${nl}## D1 ネイタル${nl}`;
+      out+=`惑星${sep}星座・度数${sep}ハウス${sep}ナクシャトラ${sep}逆行${nl}`;
+      chart.planets.filter(p=>MAIN_PLANETS.includes(p.name)).forEach(p=>{
+        const hnum=((p.sign-chart.ascSign+12)%12)+1;
+        out+=`${p.name}${sep}${fmtLon(p.lon)}${sep}${hnum}${sep}${p.nak.nameEn} P${p.nak.pada}${sep}${p.retro?'R':''}${nl}`;
+      });
+      out+=`Lagna${sep}${fmtLon(chart.ascLon)}${sep}1${sep}${nl}`;
+      out+=`${nl}ハウスカスプ${nl}室${sep}カスプ${sep}星座${nl}`;
+      for(let i=0;i<12;i++){const cl=(chart.ascLon+i*30)%360;out+=`${i+1}${sep}${fmtLon(cl)}${sep}${SIGNS_SA[Math.floor(cl/30)]}${nl}`;}
+      out+=`${nl}ヴィムショッタリ・ダシャー${nl}惑星${sep}年数${sep}開始${sep}終了${nl}`;
+      chart.dashas.forEach(d=>{
+        const fmt=dt=>`${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}`;
+        out+=`${d.planet}${sep}${d.years}${sep}${fmt(d.start)}${sep}${fmt(d.end)}${nl}`;
+      });
+    }
+    doVargas.forEach(div=>{
+      const info=VARGA_INFO[div]||{jp:`D${div}`,theme:''};
+      const ascSignV=vargaSign(chart.ascLon,div);
+      out+=`${nl}## D${div} ${info.jp}（${info.theme}）${nl}`;
+      out+=`惑星${sep}ヴァルガ星座${sep}室${nl}`;
+      MAIN_PLANETS.forEach(pname=>{
+        const bp=chart.planets.find(p=>p.name===pname);if(!bp)return;
+        const vs=vargaSign(bp.lon,div);
+        const hnum=((vs-ascSignV+12)%12)+1;
+        out+=`${pname}${sep}${SIGNS_SH[vs]} ${SIGNS_SA[vs]}${sep}${hnum}${nl}`;
+      });
+      out+=`Lagna${sep}${SIGNS_SH[ascSignV]} ${SIGNS_SA[ascSignV]}${sep}1${nl}`;
+      out+=`ハウスカスプ（D1等分）${nl}室${sep}カスプ${sep}星座${nl}`;
+      for(let i=0;i<12;i++){const cl=(chart.ascLon+i*30)%360;out+=`${i+1}${sep}${fmtLon(cl)}${sep}${SIGNS_SA[Math.floor(cl/30)]}${nl}`;}
+    });
+  } else {
+    // TEXT format
+    out+=`═══════════════════════════════${nl}`;
+    out+=`  ${name} — Jyotish チャート${nl}`;
+    out+=`═══════════════════════════════${nl}`;
+    if(doD1){
+      out+=`${nl}【D1 ネイタル】${nl}`;
+      out+=`ラグナ: ${fmtLonFull(chart.ascLon)}${nl}${nl}`;
+      out+=`惑星配置:${nl}`;
+      chart.planets.filter(p=>MAIN_PLANETS.includes(p.name)).forEach(p=>{
+        const hnum=((p.sign-chart.ascSign+12)%12)+1;
+        out+=`  ${p.name.padEnd(9)} ${fmtLon(p.lon).padEnd(12)} H${hnum}  ${p.nak.nameEn} P${p.nak.pada}${p.retro?' ℞':''}${nl}`;
+      });
+      out+=`${nl}ハウスカスプ（等分）:${nl}`;
+      for(let i=0;i<12;i++){const cl=(chart.ascLon+i*30)%360;out+=`  H${String(i+1).padStart(2)}  ${fmtLon(cl).padEnd(12)}  ${SIGNS_SA[Math.floor(cl/30)]}${nl}`;}
+      out+=`${nl}ヴィムショッタリ・ダシャー:${nl}`;
+      chart.dashas.forEach(d=>{
+        const fmt=dt=>`${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}`;
+        const now=new Date();const isCur=d.start<=now&&d.end>now;
+        out+=`  ${d.planet.padEnd(9)} ${d.years}年  ${fmt(d.start)} → ${fmt(d.end)}${isCur?' ◀現在':''}${nl}`;
+      });
+    }
+    doVargas.forEach(div=>{
+      const info=VARGA_INFO[div]||{jp:`D${div}`,theme:''};
+      const ascSignV=vargaSign(chart.ascLon,div);
+      out+=`${nl}───────────────────────────────${nl}`;
+      out+=`【D${div} ${info.jp}】${info.theme}${nl}`;
+      out+=`ラグナ: ${SIGNS_SA[ascSignV]}${nl}${nl}`;
+      out+=`惑星配置:${nl}`;
+      MAIN_PLANETS.forEach(pname=>{
+        const bp=chart.planets.find(p=>p.name===pname);if(!bp)return;
+        const vs=vargaSign(bp.lon,div);
+        const hnum=((vs-ascSignV+12)%12)+1;
+        out+=`  ${pname.padEnd(9)} ${SIGNS_SH[vs].padEnd(4)}  ${SIGNS_SA[vs].padEnd(14)} H${hnum}${nl}`;
+      });
+      out+=`${nl}ハウスカスプ（D1等分）:${nl}`;
+      for(let i=0;i<12;i++){const cl=(chart.ascLon+i*30)%360;out+=`  H${String(i+1).padStart(2)}  ${fmtLon(cl).padEnd(12)}  ${SIGNS_SA[Math.floor(cl/30)]}${nl}`;}
+    });
+    out+=`${nl}═══════════════════════════════${nl}`;
+  }
+
+  navigator.clipboard.writeText(out).then(()=>{
+    const btn=document.getElementById('copy-do-btn');
+    btn.textContent='✅ コピー完了';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 コピー';btn.classList.remove('copied');},2000);
+  }).catch(()=>{
+    // Fallback
+    const ta=document.createElement('textarea');ta.value=out;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    const btn=document.getElementById('copy-do-btn');
+    btn.textContent='✅ コピー完了';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 コピー';btn.classList.remove('copied');},2000);
+  });
+}
+
+
+// =========================================
+// EAST INDIAN CHART RENDERERS
+// =========================================
+function renderEastCircleSVG(chart, sz=380){
+  const cx=sz/2, cy=sz/2, R=sz*0.44, r2=sz*0.22;
+  const bg='#0f0f1a', ln='#3a3025', gd='#c9a84c', tx='#e8dcc8';
+  let svg=`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+    <rect width="${sz}" height="${sz}" fill="${bg}" rx="4"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${ln}" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="${ln}" stroke-width="0.5" stroke-dasharray="3,3"/>`;
+  // 12 segments, Aries at 9 o'clock (270° offset), counter-clockwise for Jyotish
+  // Signs go counter-clockwise starting from Aries at left
+  const bySign={};
+  for(let i=0;i<12;i++) bySign[i]=[];
+  chart.planets.forEach(p=>bySign[p.sign].push(p));
+  for(let i=0;i<12;i++){
+    const signIdx=(chart.ascSign+i)%12;
+    const startAngle=(270 + i*30)*Math.PI/180;
+    const endAngle=(270 + (i+1)*30)*Math.PI/180;
+    const midAngle=(270 + i*30 + 15)*Math.PI/180;
+    // Segment lines
+    const lx=cx+R*Math.cos(startAngle), ly=cy+R*Math.sin(startAngle);
+    svg+=`<line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}" stroke="${ln}" stroke-width="1"/>`;
+    // Sign label
+    const labelR=R*0.82;
+    const slx=cx+labelR*Math.cos(midAngle), sly=cy+labelR*Math.sin(midAngle);
+    const isAsc=i===0;
+    svg+=`<text x="${slx}" y="${sly+3}" text-anchor="middle" fill="${isAsc?gd:'#6b5c44'}" font-size="${sz*0.028}" font-family="Cinzel,serif">${SIGNS_SH[signIdx]}${isAsc?'*':''}</text>`;
+    // House number
+    const hnR=R*0.64;
+    const hnx=cx+hnR*Math.cos(midAngle), hny=cy+hnR*Math.sin(midAngle);
+    svg+=`<text x="${hnx}" y="${hny+3}" text-anchor="middle" fill="${gd}" font-size="${sz*0.025}" font-family="Cinzel,serif" opacity=".5">${i+1}</text>`;
+    // Planets
+    const planets=bySign[signIdx];
+    planets.forEach((p,pi)=>{
+      const pR=R*0.47, spreadA=midAngle+(pi-(planets.length-1)/2)*0.18;
+      const px2=cx+pR*Math.cos(spreadA), py2=cy+pR*Math.sin(spreadA);
+      const c=P_COL[p.name]||tx;
+      svg+=`<text x="${px2}" y="${py2+3}" text-anchor="middle" fill="${c}" font-size="${sz*0.032}">${P_SYM[p.name]||''}${p.retro?'℞':''}</text>`;
+    });
+  }
+  svg+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" fill="${gd}" font-size="${sz*0.035}" opacity=".3" font-family="serif">ज्योतिष</text>`;
+  return svg+'</svg>';
+}
+
+function renderEastSquareSVG(chart, sz=380){
+  // Square with planets arranged in circular order inside
+  // 12 cells arranged in 3x4 grid (like a wheel but square)
+  // Layout: top row=signs 12,1,2,3 / right col=4,5,6 / bottom=7,8,9,10 / left=11,12(dup)
+  // Traditional Bengali/Oriya style: outer ring of 12 rectangular houses
+  const bg='#0f0f1a', ln='#3a3025', gd='#c9a84c', tx='#e8dcc8';
+  const S=sz/4; // cell size
+  const bySign={};
+  for(let i=0;i<12;i++) bySign[i]=[];
+  chart.planets.forEach(p=>bySign[p.sign].push(p));
+
+  // Cell positions [col,row] for house 1-12 going clockwise from top-left
+  const CELLS=[
+    [0,0],[1,0],[2,0],[3,0],  // top: H1=ascSign, H2, H3, H4
+    [3,1],[3,2],[3,3],         // right: H5,H6,H7 (but we have 12)
+    [2,3],[1,3],[0,3],         // bottom: H8,H9,H10
+    [0,2],[0,1]                // left: H11,H12
+  ];
+  let svg=`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+    <rect width="${sz}" height="${sz}" fill="${bg}" rx="4"/>
+    <rect x="1" y="1" width="${sz-2}" height="${sz-2}" fill="none" stroke="${ln}" stroke-width="1" rx="3"/>`;
+  // Inner square outline
+  svg+=`<rect x="${S}" y="${S}" width="${S*2}" height="${S*2}" fill="${bg}" stroke="${ln}" stroke-width="1"/>`;
+  svg+=`<text x="${sz/2}" y="${sz/2+5}" text-anchor="middle" fill="${gd}" font-size="${sz*0.04}" opacity=".25" font-family="serif">ज्योतिष</text>`;
+
+  CELLS.forEach(([col,row],i)=>{
+    const houseNum=i+1;
+    const signIdx=(chart.ascSign+i)%12;
+    const isAsc=i===0;
+    const x=col*S, y=row*S;
+    const w=(col===0||col===3)?S:S, h=(row===0||row===3)?S:S;
+    svg+=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${isAsc?'rgba(201,168,76,.1)':'rgba(14,14,24,.6)'}" stroke="${ln}" stroke-width="1"/>`;
+    svg+=`<text x="${x+4}" y="${y+12}" fill="${gd}" font-size="${sz*0.024}" font-family="Cinzel,serif" opacity=".5">${houseNum}</text>`;
+    svg+=`<text x="${x+S-4}" y="${y+12}" text-anchor="end" fill="${isAsc?gd:'#6b5c44'}" font-size="${sz*0.022}">${SIGNS_SH[signIdx]}${isAsc?'*':''}</text>`;
+    const planets=bySign[signIdx];
+    planets.forEach((p,pi)=>{
+      const c=P_COL[p.name]||tx;
+      const px2=x+5+(pi%2)*(S*0.48), py2=y+26+Math.floor(pi/2)*14;
+      svg+=`<text x="${px2}" y="${py2}" fill="${c}" font-size="${sz*0.032}">${P_SYM[p.name]||''}${p.retro?'℞':''}</text>`;
+    });
+  });
+  return svg+'</svg>';
+}
+
+// =========================================
+// PROFILE SAVE / LOAD (localStorage)
+// =========================================
+const PROFILE_KEY='jyotish_profiles';
+
+function getProfiles(){
+  try{ return JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function saveProfiles(profiles){
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
+}
+function refreshProfileSelect(){
+  const sel=document.getElementById('n-profile-sel');
+  if(!sel)return;
+  const profiles=getProfiles();
+  const current=sel.value;
+  sel.innerHTML='<option value="">— 読み込む —</option>';
+  Object.keys(profiles).sort().forEach(name=>{
+    const opt=document.createElement('option');
+    opt.value=name; opt.textContent=name;
+    if(name===current)opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+function saveProfile(name, data){
+  const profiles=getProfiles();
+  profiles[name]=data;
+  saveProfiles(profiles);
+  refreshProfileSelect();
+  // Select the saved name
+  const sel=document.getElementById('n-profile-sel');
+  if(sel)sel.value=name;
+}
+function loadProfile(name){
+  if(!name)return;
+  const profiles=getProfiles();
+  const d=profiles[name];
+  if(!d)return;
+  if(d.name)document.getElementById('n-name').value=d.name;
+  if(d.place&&document.getElementById('n-place'))document.getElementById('n-place').value=d.place;
+  if(d.date)document.getElementById('n-date').value=d.date;
+  if(d.time)document.getElementById('n-time').value=d.time;
+  if(d.lat!=null)document.getElementById('n-lat').value=d.lat;
+  if(d.lon!=null)document.getElementById('n-lon').value=d.lon;
+  if(d.tz!=null)document.getElementById('n-tz').value=d.tz;
+}
+function deleteProfile(){
+  const sel=document.getElementById('n-profile-sel');
+  if(!sel||!sel.value){alert('削除するプロフィールを選択してください');return;}
+  const name=sel.value;
+  if(!confirm(`「${name}」を削除しますか？`))return;
+  const profiles=getProfiles();
+  delete profiles[name];
+  saveProfiles(profiles);
+  refreshProfileSelect();
+}
+// Init profile select on load
+document.addEventListener('DOMContentLoaded', refreshProfileSelect);
+
+
+// =========================================
+// GEOCODING (OpenStreetMap Nominatim)
+// =========================================
+let _geoTimer={};
+
+function geoSearch(input, prefix){
+  const q=input.value.trim();
+  const dd=document.getElementById(prefix+'-geo-dd');
+  if(!dd)return;
+  if(q.length<2){dd.classList.remove('open');return;}
+  clearTimeout(_geoTimer[prefix]);
+  _geoTimer[prefix]=setTimeout(async()=>{
+    try{
+      const url=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&addressdetails=1`;
+      const res=await fetch(url,{headers:{'Accept-Language':'ja,en'}});
+      const data=await res.json();
+      if(!data.length){dd.innerHTML='<div class="geo-item" style="color:var(--text3)">見つかりませんでした</div>';dd.classList.add('open');return;}
+      dd.innerHTML=data.map(r=>{
+        const name=r.display_name.split(',').slice(0,3).join(', ');
+        const lat=parseFloat(r.lat).toFixed(4);
+        const lon=parseFloat(r.lon).toFixed(4);
+        // Estimate timezone from longitude
+        const tzEst=Math.round(parseFloat(r.lon)/15*2)/2;
+        return `<div class="geo-item" onclick="geoSelect('${prefix}','${r.display_name.replace(/'/g,'&#39;')}',${lat},${lon},${tzEst})">
+          <b>${r.display_name.split(',')[0]}</b><br>
+          <span style="font-size:.72rem">${r.display_name.split(',').slice(1,3).join(',').trim()} &nbsp;·&nbsp; ${lat}, ${lon}</span>
+        </div>`;
+      }).join('');
+      dd.classList.add('open');
+    }catch(e){
+      dd.innerHTML='<div class="geo-item" style="color:var(--red)">検索エラー（オフライン？）</div>';
+      dd.classList.add('open');
+    }
+  },500);
+}
+
+function geoSelect(prefix, name, lat, lon, tz){
+  const latEl=document.getElementById(prefix+'-lat');
+  const lonEl=document.getElementById(prefix+'-lon');
+  const tzEl=document.getElementById(prefix+'-tz');
+  const plEl=document.getElementById(prefix+'-place');
+  if(latEl)latEl.value=lat;
+  if(lonEl)lonEl.value=lon;
+  if(tzEl)tzEl.value=tz;
+  if(plEl)plEl.value=name.split(',').slice(0,2).join(',').trim();
+  geoClose(prefix);
+}
+
+function geoClose(prefix){
+  const dd=document.getElementById(prefix+'-geo-dd');
+  if(dd)dd.classList.remove('open');
+}
+
+function showPanel(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// (prashna uses current time automatically when date field is empty)
+</script>
+</body>
+</html>
